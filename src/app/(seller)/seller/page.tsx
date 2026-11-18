@@ -43,6 +43,18 @@ export default async function SellerDashboardPage() {
   const monthName = monthLabel(month, locale)
   const firstName = (user.name ?? '').trim().split(/\s+/)[0] || seller.displayName
 
+  // A contagem decide entre o checklist de início e os números; as buscas de
+  // itens saem junto com ela pra não somar mais uma ida ao banco antes delas
+  // (vendedor novo não tem itens, então buscar à toa custa quase nada).
+  const itemsPromise = Promise.all([
+    getSellerItems(seller.id),
+    getSellerItems(seller.id, monthBounds(month)),
+    getSellerItems(seller.id, monthBounds(previousMonth)),
+    getRecentItems(seller.id, 5),
+  ])
+  // Vendedor novo retorna antes de esperar: sem isso, uma falha aqui viraria
+  // rejeição não tratada. Quem espera mais abaixo ainda recebe o erro.
+  itemsPromise.catch(() => {})
   const products = await countSellerProducts(seller.id)
   const isNew = products.total === 0
   const receivingDone = seller.stripeAccountStatus === 'VERIFIED'
@@ -80,12 +92,7 @@ export default async function SellerDashboardPage() {
   // Carteira usa todos os itens (retido/disponível não dependem do mês); o
   // resumo e o gráfico usam só os itens do mês, e o mês anterior serve à
   // comparação de vendas.
-  const [allItems, monthItems, previousItems, recentItems] = await Promise.all([
-    getSellerItems(seller.id),
-    getSellerItems(seller.id, monthBounds(month)),
-    getSellerItems(seller.id, monthBounds(previousMonth)),
-    getRecentItems(seller.id, 5),
-  ])
+  const [allItems, monthItems, previousItems, recentItems] = await itemsPromise
 
   const wallet = walletSummary(allItems, now)
   const summary = summarizeMonth(monthItems)

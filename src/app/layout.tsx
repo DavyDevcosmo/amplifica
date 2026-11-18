@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Archivo, IBM_Plex_Mono } from 'next/font/google'
+import { Archivo } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { ThemeProvider } from 'next-themes'
@@ -15,13 +15,6 @@ const archivo = Archivo({
   display: 'swap',
 })
 
-const plexMono = IBM_Plex_Mono({
-  variable: '--font-plex-mono',
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  display: 'swap',
-})
-
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('meta')
   return { title: 'Amplifica', description: t('description') }
@@ -33,7 +26,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang={locale}
-      className={`${archivo.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${archivo.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       {/* suppressHydrationWarning só vale pros atributos do próprio <body>:

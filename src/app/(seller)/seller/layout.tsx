@@ -8,7 +8,14 @@ import { getSellerNavSummary, requireSeller } from '@/server/queries/sellerQueri
 // actions e queries de cada página ainda conferem o dono dos dados.
 export default async function SellerLayout({ children }: { children: ReactNode }) {
   const { user, seller } = await requireSeller()
-  const { heldCents } = await getSellerNavSummary(seller.id)
+  // Não espera: somar as vendas custa três idas ao banco e só alimenta o selo
+  // da Carteira na barra lateral. A página sai sem ele e o selo chega depois
+  // (fica no fim de uma linha de altura fixa, então nada pula). Se a conta
+  // falhar, o selo só não aparece; não derruba a página.
+  const heldCents = getSellerNavSummary(seller.id).then(
+    (summary) => summary.heldCents,
+    () => 0,
+  )
 
   return (
     <div className="flex min-h-dvh flex-col bg-creme lg:flex-row">

@@ -4,6 +4,7 @@ import { ChevronLeftIcon, PlusIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
+import { Suspense, use } from 'react'
 import { LogoMark } from '@/components/layout/Logo'
 import { FounderSeal } from '@/components/product/FounderSeal'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -11,6 +12,20 @@ import { cn, formatCurrency, getInitials } from '@/lib/utils'
 import { isSellerNavActive, SELLER_NAV } from './sellerNav'
 
 const focusRing = 'outline-none focus-visible:ring-2 focus-visible:ring-azul-claro'
+
+// Selo da Carteira com quanto ainda está retido. Chega por streaming: o layout
+// não espera a soma das vendas para mandar a página.
+function HeldBadge({ heldCents }: { heldCents: Promise<number> }) {
+  const t = useTranslations('seller')
+  const locale = useLocale()
+  const cents = use(heldCents)
+  if (cents <= 0) return null
+  return (
+    <span className="rounded-full bg-areia/18 px-2 py-0.5 text-[0.6875rem] font-bold text-areia">
+      {t('shell.held', { amount: formatCurrency(cents, { locale, wholeReais: true }) })}
+    </span>
+  )
+}
 
 // Barra lateral fixa (264px) da área do vendedor em telas lg+. O item ativo
 // vem do pathname; a Carteira mostra quanto ainda está retido.
@@ -24,11 +39,10 @@ export function SellerSidebar({
   name: string
   image: string | null
   isFounder: boolean
-  heldCents: number
+  heldCents: Promise<number>
   className?: string
 }) {
   const t = useTranslations('seller')
-  const locale = useLocale()
   const pathname = usePathname()
 
   return (
@@ -105,12 +119,10 @@ export function SellerSidebar({
                 >
                   <Icon aria-hidden className="size-5" strokeWidth={1.8} />
                   <span className="grow">{t(`nav.${labelKey}`)}</span>
-                  {id === 'wallet' && heldCents > 0 ? (
-                    <span className="rounded-full bg-areia/18 px-2 py-0.5 text-[0.6875rem] font-bold text-areia">
-                      {t('shell.held', {
-                        amount: formatCurrency(heldCents, { locale, wholeReais: true }),
-                      })}
-                    </span>
+                  {id === 'wallet' ? (
+                    <Suspense fallback={null}>
+                      <HeldBadge heldCents={heldCents} />
+                    </Suspense>
                   ) : null}
                 </Link>
               </li>

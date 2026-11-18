@@ -1,4 +1,5 @@
 import 'server-only'
+import { cache } from 'react'
 import { prisma } from '@/lib/prisma'
 import type { SaleItem } from '@/server/services/salesReport'
 
@@ -37,38 +38,38 @@ function toSaleItem(row: {
   return { ...item, productTitle: product.title }
 }
 
+// Todos os itens do vendedor (mais novo primeiro), uma busca por request. O
+// layout já pede a lista inteira para o "retido" da barra lateral, então mês,
+// mês anterior, últimas vendas e primeira venda saem dela em memória em vez de
+// repetir a busca (cada uma são três idas ao banco: itens, reembolsos,
+// títulos). A lista é compartilhada entre quem chamou: não mutar.
+const getAllSellerItems = cache(async (sellerId: string): Promise<SaleItem[]> => {
+  const rows = await prisma.orderItem.findMany({
+    where: { sellerId, order: { status: { in: [...SOLD_ORDER_STATUSES] } } },
+    select: itemSelect,
+    orderBy: { createdAt: 'desc' },
+  })
+  return rows.map(toSaleItem)
+})
+
 // `range.end` é exclusivo (ver monthBounds). Filtra pela data da venda.
 export async function getSellerItems(
   sellerId: string,
   range?: { start: Date; end: Date },
 ): Promise<SaleItem[]> {
-  const rows = await prisma.orderItem.findMany({
-    where: {
-      sellerId,
-      order: { status: { in: [...SOLD_ORDER_STATUSES] } },
-      ...(range ? { createdAt: { gte: range.start, lt: range.end } } : {}),
-    },
-    select: itemSelect,
-    orderBy: { createdAt: 'desc' },
-  })
-  return rows.map(toSaleItem)
+  const items = await getAllSellerItems(sellerId)
+  if (!range) return items
+  return items.filter(
+    (item) => item.createdAt >= range.start && item.createdAt < range.end,
+  )
 }
 
 export async function getFirstSaleDate(sellerId: string): Promise<Date | null> {
-  const first = await prisma.orderItem.findFirst({
-    where: { sellerId, order: { status: { in: [...SOLD_ORDER_STATUSES] } } },
-    orderBy: { createdAt: 'asc' },
-    select: { createdAt: true },
-  })
-  return first?.createdAt ?? null
+  const items = await getAllSellerItems(sellerId)
+  return items.at(-1)?.createdAt ?? null
 }
 
 export async function getRecentItems(sellerId: string, take = 5): Promise<SaleItem[]> {
-  const rows = await prisma.orderItem.findMany({
-    where: { sellerId, order: { status: { in: [...SOLD_ORDER_STATUSES] } } },
-    select: itemSelect,
-    orderBy: { createdAt: 'desc' },
-    take,
-  })
-  return rows.map(toSaleItem)
+  const items = await getAllSellerItems(sellerId)
+  return items.slice(0, take)
 }

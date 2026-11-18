@@ -4,7 +4,8 @@ import type { ReactNode } from 'react'
 import { AuthShowcase } from '@/components/auth/AuthShowcase'
 import { AuthHeader } from '@/components/layout/AuthHeader'
 
-// Links do rodapé: as páginas /termos e /privacidade ainda não existem.
+// Links do rodapé: as páginas /termos e /privacidade ainda não existem (sem
+// prefetch até existirem: o 404 pré-carregado ficava pendente no login).
 const footerLinkClass =
   'inline-flex min-h-6 items-center rounded-sm text-primary underline underline-offset-4 outline-none hover:text-primary-hover focus-visible:ring-3 focus-visible:ring-ring/50'
 
@@ -28,11 +29,11 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
           </main>
           <footer className="shrink-0 pt-2 text-center text-[13px] text-muted-foreground">
             {t('copyright')}{' '}
-            <Link href="/termos" className={footerLinkClass}>
+            <Link href="/termos" prefetch={false} className={footerLinkClass}>
               {t('terms')}
             </Link>{' '}
             ·{' '}
-            <Link href="/privacidade" className={footerLinkClass}>
+            <Link href="/privacidade" prefetch={false} className={footerLinkClass}>
               {t('privacy')}
             </Link>
           </footer>

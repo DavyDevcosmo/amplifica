@@ -50,7 +50,7 @@ export async function SiteFooter() {
         <div className="grid gap-8 lg:grid-cols-[2fr_1fr_1fr_1fr]">
           <div className="flex min-w-0 flex-col gap-4">
             <span className="font-display text-2xl leading-none">Amplifica</span>
-            <p className="max-w-[34ch] text-sm leading-[1.375rem] text-celeste">
+            <p className="max-w-[34ch] text-sm text-pretty leading-[1.375rem] text-celeste">
               {t('tagline')}
             </p>
             <div className="flex gap-4.5 p-1.5">
@@ -80,6 +80,9 @@ export async function SiteFooter() {
                 <Link
                   key={link.key}
                   href={link.href}
+                  // Sem prefetch nas rotas planejadas: ainda dão 404, e o
+                  // prefetch delas ficava pendente em toda página com rodapé.
+                  prefetch={link.href === '/sell' ? undefined : false}
                   className={`self-start rounded-sm text-sm leading-[2.125rem] hover:text-celeste ${linkFocus}`}
                 >
                   {link.key === 'becomeSeller' ? tNav('becomeSeller') : t(link.key)}
