@@ -1,6 +1,5 @@
-import { ArrowRightIcon, CheckIcon, PlayIcon } from 'lucide-react'
+import { ArrowRightIcon, CheckIcon } from 'lucide-react'
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -8,28 +7,22 @@ import { BuyPanel } from '@/components/product/BuyPanel'
 import { FounderSeal } from '@/components/product/FounderSeal'
 import { ProductCard } from '@/components/product/ProductCard'
 import { ProductReviews } from '@/components/product/ProductReviews'
+import { discountPercent } from '@/components/product/productTypes'
 import { SellerSpotlight } from '@/components/product/SellerSpotlight'
-// Dados de exemplo até existir server/queries/productQueries.ts.
-import {
-  discountPercent,
-  getRelatedProducts,
-  getSampleProduct,
-  SAMPLE_PRODUCTS,
-} from '@/components/product/sampleProducts'
+import { YoutubeEmbed } from '@/components/product/YoutubeEmbed'
 import { SELLER_RULES } from '@/components/seller/sellerEarnings'
 import { buttonVariants } from '@/components/ui/button'
 import { cn, formatCurrency } from '@/lib/utils'
-import productCover from '../../../../../../public/images/product-cover.webp'
-
-export function generateStaticParams() {
-  return SAMPLE_PRODUCTS.map((product) => ({ slug: product.slug }))
-}
+import {
+  getPublishedProductDetail,
+  getRelatedPublishedProducts,
+} from '@/server/queries/storefrontQueries'
 
 export async function generateMetadata({
   params,
 }: PageProps<'/products/[slug]'>): Promise<Metadata> {
   const { slug } = await params
-  const product = getSampleProduct(slug)
+  const product = await getPublishedProductDetail(slug)
   if (!product) return {}
   const t = await getTranslations('meta')
   return {
@@ -46,14 +39,14 @@ const h2Class = 'font-display text-[1.75rem] leading-[1.05] lg:text-4xl'
 // vendedor no marinho.
 export default async function ProductPage({ params }: PageProps<'/products/[slug]'>) {
   const { slug } = await params
-  const product = getSampleProduct(slug)
+  const product = await getPublishedProductDetail(slug)
   if (!product) notFound()
 
   const t = await getTranslations('product')
   const tCard = await getTranslations('productCard')
   const locale = await getLocale()
   const discount = discountPercent(product)
-  const related = getRelatedProducts(product)
+  const related = await getRelatedPublishedProducts(product)
   const free = product.priceCents === 0
   const kind = tCard(`kind.${product.kind}`)
 
@@ -79,7 +72,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
           <nav aria-label={t('breadcrumb')}>
             <ol className="flex flex-wrap items-center gap-2 text-xs leading-4 font-semibold tracking-[0.16em] text-celeste uppercase">
               <li>
-                <Link href="/#catalogo" className="rounded-sm hover:text-white">
+                <Link href="/products" className="rounded-sm hover:text-white">
                   {t('presets')}
                 </Link>
               </li>
@@ -98,14 +91,14 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
 
           <div className="grid items-start gap-7 lg:grid-cols-[7fr_5fr] lg:gap-12">
             <div className="relative aspect-16/10 overflow-hidden rounded-feature border border-celeste/25 bg-noite-3">
-              <Image
-                src={productCover}
-                alt={t('coverAlt', { title: product.title })}
-                fill
-                priority
-                sizes="(min-width: 1024px) 760px, 100vw"
-                className="object-cover"
-              />
+              {product.coverUrl ? (
+                // biome-ignore lint/performance/noImgElement: URL pública do R2, sem otimização do Next
+                <img
+                  src={product.coverUrl}
+                  alt={t('coverAlt', { title: product.title })}
+                  className="absolute inset-0 size-full object-cover"
+                />
+              ) : null}
               {discount > 0 && (
                 <span className="absolute top-4 left-4 rounded-full bg-white px-3 py-1.5 text-[0.8125rem] leading-4 font-bold text-preto">
                   -{discount}%
@@ -238,25 +231,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
             </dl>
 
             {product.video && (
-              // Placeholder: o vídeo do YouTube entra quando o produto tiver o
-              // link cadastrado (embed leve, carrega no clique).
-              <div className="relative grid aspect-video w-full place-items-center overflow-hidden rounded-card border border-celeste/25 bg-noite-3">
-                <span className="absolute top-4 left-5 text-[0.8125rem] leading-4 tracking-[0.08em] text-celeste">
-                  {t('video.placeholder')}
-                </span>
-                <span
-                  aria-hidden
-                  className="grid size-18 place-items-center rounded-full bg-azul"
-                >
-                  <PlayIcon className="size-6.5 fill-current" />
-                </span>
-                <span className="sr-only">
-                  {t('video.play', { title: product.video.title })}
-                </span>
-                <span className="absolute bottom-4 left-5 text-[0.8125rem] leading-4 font-semibold tracking-[0.08em] uppercase">
-                  {t('video.source', { duration: product.video.duration })}
-                </span>
-              </div>
+              <YoutubeEmbed videoId={product.video.id} title={product.title} />
             )}
           </div>
         </div>
@@ -278,7 +253,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
               </h2>
             </div>
             <Link
-              href="/#catalogo"
+              href="/products"
               className="inline-flex min-h-11 items-center gap-2 rounded-full type-label text-azul outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-azul-claro"
             >
               {t('related.seeAll')}

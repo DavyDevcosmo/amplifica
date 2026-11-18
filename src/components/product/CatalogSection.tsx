@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { ProductCard } from '@/components/product/ProductCard'
-import type { ProductCardData } from '@/components/product/sampleProducts'
+import type { ProductCardData } from '@/components/product/productTypes'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -26,6 +26,38 @@ export function CatalogSection({
     : products
   const chips = ['', ...brands]
 
+  // Loja sem nenhum produto publicado: sem chips nem "ver todos" (não há o
+  // que filtrar). Aponta quem quer vender para /sell.
+  if (products.length === 0) {
+    return (
+      <section
+        id="catalogo"
+        aria-labelledby="catalogo-titulo"
+        className="scroll-mt-24 bg-background pt-12 pb-16 lg:pt-20 lg:pb-26"
+      >
+        <div className="mx-auto flex max-w-340 flex-col gap-7 px-4 lg:px-8">
+          <h2
+            id="catalogo-titulo"
+            className="font-display text-[1.75rem] leading-[1.1] lg:text-[2.75rem]"
+          >
+            {t('title')}
+          </h2>
+          <div className="flex flex-col items-start gap-3 rounded-card border border-ardosia/25 bg-card px-6 py-10 sm:items-center sm:py-12 sm:text-center">
+            <p className="font-display text-xl leading-tight font-medium">
+              {t('noneTitle')}
+            </p>
+            <p className="max-w-[48ch] text-[0.9375rem] leading-[1.375rem] text-muted-foreground">
+              {t('noneText')}
+            </p>
+            <Link href="/sell" className={cn(buttonVariants({ size: 'pill' }))}>
+              {t('noneAction')}
+            </Link>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section
       id="catalogo"
@@ -38,7 +70,7 @@ export function CatalogSection({
           id="pedaleiras"
           className="flex min-w-0 scroll-mt-28 flex-col gap-3.5"
         >
-          <legend className="mb-3.5 type-eyebrow text-azul dark:text-azul-claro">
+          <legend className="mb-3.5 text-[0.9375rem] leading-5 font-semibold text-azul dark:text-azul-claro">
             {t('eyebrow')}
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -76,10 +108,8 @@ export function CatalogSection({
               {t('subtitle')}
             </p>
           </div>
-          {/* O catálogo completo (/products) ainda não existe: por ora, a grade
-              da home é a lista inteira. */}
           <Link
-            href="/#catalogo"
+            href="/products"
             className="group/all inline-flex items-center gap-2.5 rounded-full type-label text-azul outline-none dark:text-azul-claro focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             {t('seeAll')}
@@ -111,7 +141,7 @@ export function CatalogSection({
             <button
               type="button"
               onClick={() => setBrand('')}
-              className={buttonVariants({ size: 'pill' })}
+              className={cn(buttonVariants({ size: 'pill' }))}
             >
               {t('emptyAction')}
             </button>

@@ -1,16 +1,25 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
+import {
+  publishProductInDb,
+  submitForReviewInDb,
+  verifySellerStripe,
+} from './helpers/db'
+import { clearMailbox } from './helpers/mailbox'
+import { signUpAndLogin, uniqueEmail } from './helpers/session'
 
-// Telas da loja (redesign Marinho). Todas usam os dados de exemplo de
-// src/components/product/sampleProducts.ts e nenhuma grava no banco: o único
-// acesso a dado é o getSession() do cabeçalho, sem cookie de sessão.
+// Telas da loja (redesign Marinho). A loja lê o banco: o banco E2E é
+// compartilhado com admin.spec e seller.spec, que publicam produtos, então a
+// home pode estar vazia ou com produtos conforme a ordem de execução.
 
-test('home: hero com h1 e chips de pedaleira filtrando a grade', async ({ page }) => {
+test('home: hero com h1 e estado "ainda não há produtos" levando a /sell', async ({
+  page,
+}) => {
   await page.goto('/')
 
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'Liga a pedaleira. O som a gente resolve',
+      name: 'O timbre que você procura já está pronto.',
     }),
   ).toBeVisible()
   // deslogado: o cabeçalho flutuante oferece "Entrar", não "Minha conta"
@@ -18,77 +27,93 @@ test('home: hero com h1 e chips de pedaleira filtrando a grade', async ({ page }
   await expect(header.getByRole('link', { name: 'Entrar' })).toBeVisible()
   await expect(header.getByRole('link', { name: 'Minha conta' })).toHaveCount(0)
 
+  // dois estados válidos: grade com cards (banco com produto publicado) ou
+  // estado vazio levando a /sell
   const catalog = page.locator('section#catalogo')
-  const all = catalog.getByRole('button', { name: 'Todas' })
-  const kemper = catalog.getByRole('button', { name: 'KEMPER', exact: true })
-  const plexi = catalog.getByRole('link', { name: 'Plexi 68 — Helix', exact: true })
-  const clean = catalog.getByRole('link', { name: 'Clean americano', exact: true })
+  const empty = catalog.getByText('Ainda não há produtos publicados')
+  const cards = catalog.getByRole('article')
+  await expect(empty.or(cards.first())).toBeVisible()
 
-  await expect(all).toHaveAttribute('aria-pressed', 'true')
-  await expect(plexi).toBeVisible()
-  await expect(clean).toBeVisible()
-
-  await kemper.click()
-  await expect(kemper).toHaveAttribute('aria-pressed', 'true')
-  await expect(all).toHaveAttribute('aria-pressed', 'false')
-  await expect(
-    catalog.getByRole('heading', { level: 2, name: 'Presets para KEMPER' }),
-  ).toBeVisible()
-  await expect(clean).toBeVisible()
-  await expect(plexi).toHaveCount(0)
-
-  // pedaleira sem produto: estado vazio com ação que volta pra todas
-  await catalog.getByRole('button', { name: 'ZOOM', exact: true }).click()
-  await expect(catalog.getByText('Nada para ZOOM ainda')).toBeVisible()
-  await catalog.getByRole('button', { name: 'Ver todas as pedaleiras' }).click()
-  await expect(all).toHaveAttribute('aria-pressed', 'true')
-  await expect(plexi).toBeVisible()
+  if (await empty.isVisible()) {
+    await expect(catalog.getByRole('button', { name: 'Todas' })).toHaveCount(0)
+    await expect(catalog.getByRole('link', { name: 'Ver todos' })).toHaveCount(0)
+    await catalog.getByRole('link', { name: 'Quero vender' }).click()
+    await expect(page).toHaveURL('/sell')
+  } else {
+    await expect(
+      catalog.getByRole('link', { name: /^(Comprar|Baixar) / }).first(),
+    ).toBeVisible()
+  }
 })
 
-test('produto: /products/plexi-68-helix mostra título, preço e alterna o carrinho', async ({
+const PRODUCT_URL = /\/seller\/products\/([^/?]+)\/edit\?etapa=2$/
+
+async function createPublishedProduct(page: Page, title: string) {
+  const email = uniqueEmail('store-seller')
+  await signUpAndLogin(page, email)
+  await page.goto('/seller')
+  await expect(page).toHaveURL('/becomeSeller')
+  await page.getByLabel('Nome de vendedor').fill('Loja Teste')
+  await page.getByRole('button', { name: 'Começar a vender' }).click()
+  await expect(page).toHaveURL('/seller')
+  await verifySellerStripe(email)
+
+  await page.goto('/seller/products/new')
+  await page.getByRole('button', { name: /^Preset/ }).click()
+  await page.getByLabel('Nome do produto').fill(title)
+  await page.getByLabel('Descrição curta').fill('Timbre de vitrine')
+  await page.getByLabel('Sobre o pack').fill('Descrição completa do produto.')
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await expect(page).toHaveURL(PRODUCT_URL)
+  const productId = PRODUCT_URL.exec(
+    new URL(page.url()).pathname + new URL(page.url()).search,
+  )?.[1]
+  if (!productId) throw new Error(`URL de edição inesperada: ${page.url()}`)
+
+  await submitForReviewInDb(productId)
+  return publishProductInDb(productId)
+}
+
+test('produto publicado aparece na home e em /products/<slug> com título e preço', async ({
   page,
 }) => {
-  const response = await page.goto('/products/plexi-68-helix')
-  expect(response?.status()).toBe(200)
+  await clearMailbox()
+  const title = `Vitrine ${Date.now()}`
+  const slug = await createPublishedProduct(page, title)
 
+  await page.context().clearCookies()
+  await page.goto('/')
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Plexi 68 — Helix' }),
+    page.locator('section#catalogo').getByRole('link', { name: title }).first(),
   ).toBeVisible()
 
-  const buy = page.getByRole('complementary', { name: 'Comprar' })
-  // preço com desconto (R$ 67,92) e o original riscado (R$ 79,90)
-  await expect(buy.getByText(/67,92/)).toBeVisible()
-  await expect(buy.locator('s')).toContainText('79,90')
-
-  const cart = buy.getByRole('button', { name: 'Adicionar ao carrinho' })
-  await expect(cart).toHaveAttribute('aria-pressed', 'false')
-  await cart.click()
-  const inCart = buy.getByRole('button', { name: 'No carrinho' })
-  await expect(inCart).toHaveAttribute('aria-pressed', 'true')
-  await inCart.click()
-  await expect(
-    buy.getByRole('button', { name: 'Adicionar ao carrinho' }),
-  ).toHaveAttribute('aria-pressed', 'false')
+  await page.goto(`/products/${slug}`)
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+  await expect(page.getByText(/R\$\s29,90/).first()).toBeVisible()
 })
 
-test('produto: slug inexistente mostra a página 404 com noindex', async ({ page }) => {
-  await page.goto('/products/slug-inexistente')
-  await expect(
-    page.getByRole('heading', { name: 'This page could not be found.' }),
-  ).toBeVisible()
-  // o Next injeta a meta duas vezes (shell e boundary do not-found): basta a 1ª
-  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
-    'content',
-    /noindex/,
-  )
-})
+for (const slug of ['slug-inexistente', 'nao-existe-e2e-0000']) {
+  test(`produto: /products/${slug} mostra a página 404 com noindex`, async ({
+    page,
+  }) => {
+    await page.goto(`/products/${slug}`)
+    await expect(
+      page.getByRole('heading', { name: 'This page could not be found.' }),
+    ).toBeVisible()
+    // o Next injeta a meta duas vezes (shell e boundary do not-found): basta a 1ª
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
+      'content',
+      /noindex/,
+    )
+  })
 
-// Hoje responde 200: o loading.tsx de (store) abre um Suspense e o Next já
-// enviou o status antes de o notFound() da página rodar (soft 404).
-test('produto: slug inexistente responde HTTP 404', async ({ request }) => {
-  const response = await request.get('/products/slug-inexistente')
-  expect(response.status()).toBe(404)
-})
+  // Hoje responde 200: o loading.tsx de (store) abre um Suspense e o Next já
+  // enviou o status antes de o notFound() da página rodar (soft 404).
+  test(`produto: /products/${slug} responde HTTP 404`, async ({ request }) => {
+    const response = await request.get(`/products/${slug}`)
+    expect(response.status()).toBe(404)
+  })
+}
 
 test('/sell: simulador recalcula "Você recebe" ao desligar o switch de Fundador', async ({
   page,
@@ -134,13 +159,13 @@ test.describe('header mobile (390px)', () => {
     await header.getByRole('button', { name: 'Abrir menu' }).click()
     const menu = page.getByRole('menu')
     await expect(menu).toBeVisible()
-    for (const name of ['Presets', 'Pedaleiras', 'Como funciona', 'Seja vendedor']) {
+    for (const name of ['Explorar', 'Produtores', 'Vire produtor']) {
       await expect(menu.getByRole('menuitem', { name })).toBeVisible()
     }
     await expect(menu.getByRole('menuitem', { name: 'Entrar' })).toBeVisible()
     await expect(menu.getByRole('menuitem', { name: 'Criar conta' })).toBeVisible()
 
-    await menu.getByRole('menuitem', { name: 'Seja vendedor' }).click()
+    await menu.getByRole('menuitem', { name: 'Vire produtor' }).click()
     await expect(page).toHaveURL('/sell')
   })
 })
