@@ -1,11 +1,13 @@
 import 'server-only'
 import {
   DeleteObjectCommand,
+  GetObjectCommand,
   HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
+import { contentDisposition } from '@/lib/contentDisposition'
 import { env, r2Enabled } from '@/lib/env'
 
 // Cliente S3 apontando para o endpoint do R2 (compatível com a API do S3).
@@ -16,7 +18,12 @@ import { env, r2Enabled } from '@/lib/env'
 export const r2Client = r2Enabled
   ? new S3Client({
       region: 'auto',
-      endpoint: `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+      // `R2_ENDPOINT` aponta para outro serviço compatível com S3 (ex.: MinIO
+      // local em http://localhost:9000). Esses serviços usam o bucket no
+      // caminho da URL, não no subdomínio.
+      endpoint:
+        env.R2_ENDPOINT ?? `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+      forcePathStyle: Boolean(env.R2_ENDPOINT),
       credentials: {
         // biome-ignore lint/style/noNonNullAssertion: r2Enabled já confere que essas duas existem
         accessKeyId: env.R2_ACCESS_KEY_ID!,
@@ -56,6 +63,24 @@ export async function createPresignedPutUrl(
     expiresIn: 60 * 5, // 5 minutos para o upload acontecer
     signableHeaders: new Set(['content-type']),
   })
+}
+
+/**
+ * URL pré-assinada de leitura (GET) que já baixa o arquivo com o nome
+ * original (`Content-Disposition: attachment`). Vale 60 s: é gerada a cada
+ * clique, então não serve para compartilhar.
+ */
+export async function createPresignedGetUrl(
+  bucket: string,
+  key: string,
+  fileName: string,
+) {
+  const command = new GetObjectCommand({
+    Bucket: bucket,
+    Key: key,
+    ResponseContentDisposition: contentDisposition(fileName),
+  })
+  return getSignedUrl(requireClient(), command, { expiresIn: 60 })
 }
 
 /** Metadados do objeto, ou `null` se ele não existe (ou o R2 falhou). */

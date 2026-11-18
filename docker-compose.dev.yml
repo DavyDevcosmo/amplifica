@@ -1,0 +1,25 @@
+# Armazenamento de arquivos SÓ para desenvolvimento: MinIO, compatível com S3
+# (faz o papel do Cloudflare R2). As credenciais abaixo são de uso local e não
+# valem em lugar nenhum fora desta máquina.
+#
+#   docker compose -f docker-compose.dev.yml up -d
+#
+# Painel: http://localhost:9001  (usuário amplifica / senha amplifica-dev-secret)
+#
+# As imagens oficiais do MinIO saíram do Docker Hub; `bitnamilegacy/*` são
+# cópias congeladas, boas para desenvolvimento local (não use em produção).
+services:
+  minio:
+    image: bitnamilegacy/minio:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: amplifica
+      MINIO_ROOT_PASSWORD: amplifica-dev-secret
+      MINIO_DEFAULT_BUCKETS: amplifica-public:download,amplifica-private
+    volumes:
+      - minio-data:/bitnami/minio/data
+
+volumes:
+  minio-data:

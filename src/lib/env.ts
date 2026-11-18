@@ -1,5 +1,5 @@
 import 'server-only'
-import { z } from 'zod'
+import * as z from 'zod'
 
 // Valida as variáveis de ambiente uma única vez, no import — falha cedo (no
 // boot do servidor) em vez de deixar um `undefined` vazar até um `fetch` ou
@@ -28,11 +28,27 @@ const envSchema = z
     R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
     R2_PUBLIC_BUCKET: z.string().min(1).optional(),
     R2_PUBLIC_URL: z.url().optional(),
+    // Opcional: outro serviço compatível com S3 no lugar do R2 (MinIO local
+    // em desenvolvimento). Sem ele, usa o endpoint do R2 da Cloudflare.
+    R2_ENDPOINT: z.url().optional(),
     // Bucket privado dos entregáveis (nunca público). Sem ele, o upload de
     // arquivos de produto fica indisponível; o de avatar continua.
     R2_PRIVATE_BUCKET: z.string().min(1).optional(),
 
     CRON_SECRET: z.string().min(1).optional(),
+
+    // Stripe. Sem a chave, conectar recebimento e comprar ficam indisponíveis
+    // (o resto do app roda). Chave secreta (sk_) ou restrita (rk_); a de
+    // produção (_live_) só na Vercel, nunca no .env local.
+    STRIPE_SECRET_KEY: z
+      .string()
+      .regex(
+        /^(sk|rk)_(test|live)_/,
+        'STRIPE_SECRET_KEY precisa começar com sk_ ou rk_',
+      )
+      .optional(),
+    // Segredo do endpoint de webhook (whsec_). Localmente sai do `stripe listen`.
+    STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_').optional(),
 
     // Início do Programa Fundador (ISO 8601). Sem ele, o painel do vendedor
     // omite os dias que faltam do programa.
@@ -78,6 +94,12 @@ export const r2Enabled = Boolean(
     env.R2_PUBLIC_BUCKET &&
     env.R2_PUBLIC_URL,
 )
+
+export const stripeEnabled = Boolean(env.STRIPE_SECRET_KEY)
+
+// Comprar exige os dois: sem o segredo do webhook o pagamento passaria na
+// Stripe e o pedido nunca seria liberado.
+export const paymentsEnabled = stripeEnabled && Boolean(env.STRIPE_WEBHOOK_SECRET)
 
 // Upload de arquivos de produto: entregável no bucket privado, prévia e capa
 // no público — precisa dos dois.
