@@ -5,7 +5,7 @@ import { StoreHeader } from '@/components/layout/StoreHeader'
 export default function StoreLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <StoreHeader variant="floating" />
+      <StoreHeader />
       <main className="flex-1">{children}</main>
     </>
   )

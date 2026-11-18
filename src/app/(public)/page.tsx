@@ -3,17 +3,19 @@ import { SellerBand } from '@/components/home/SellerBand'
 import { TrustStrip } from '@/components/home/TrustStrip'
 import { StoreHeader } from '@/components/layout/StoreHeader'
 import { CatalogSection } from '@/components/product/CatalogSection'
-// Dados de exemplo até existir server/queries/productQueries.ts.
-import { HOME_PRODUCTS, PEDALBOARD_BRANDS } from '@/components/product/sampleProducts'
+import { PEDALBOARD_BRANDS } from '@/components/product/productTypes'
+import { getPublishedProducts } from '@/server/queries/storefrontQueries'
 
-export default function Home() {
+export default async function Home() {
+  const products = await getPublishedProducts(8)
+
   return (
     <>
-      <StoreHeader variant="floating" />
+      <StoreHeader />
       <main className="flex-1">
         <HomeHero />
         <TrustStrip />
-        <CatalogSection products={HOME_PRODUCTS} brands={PEDALBOARD_BRANDS} />
+        <CatalogSection products={products} brands={PEDALBOARD_BRANDS} />
         <SellerBand />
       </main>
     </>
