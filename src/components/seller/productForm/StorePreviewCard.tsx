@@ -44,7 +44,7 @@ export function StorePreviewCard({
           <p className="text-[0.6875rem] leading-4 font-semibold tracking-[0.16em] text-ardosia uppercase">
             {kinds || t('preview.kindPlaceholder')}
           </p>
-          <h3 className="font-display text-[1.0625rem] leading-[1.375rem] font-semibold break-words">
+          <h3 className="font-display text-[1.0625rem] leading-[1.375rem] font-semibold wrap-anywhere">
             {draft.title?.trim() || t('preview.titlePlaceholder')}
           </h3>
           {tags.length > 0 ? (
@@ -59,7 +59,7 @@ export function StorePreviewCard({
               ))}
             </ul>
           ) : null}
-          <p className="line-clamp-2 min-h-10 text-sm leading-5 text-ardosia">
+          <p className="line-clamp-2 min-h-10 text-sm leading-5 text-ardosia wrap-anywhere">
             {draft.shortDescription?.trim() || t('preview.descriptionPlaceholder')}
           </p>
           <div className="flex items-center justify-between gap-2 pt-1">

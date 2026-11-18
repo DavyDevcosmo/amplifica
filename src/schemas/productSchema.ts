@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { SELLER_RULES } from '@/components/seller/sellerEarnings'
 import type { FileKind, ProductStatus, RevisionStatus } from '@/generated/prisma/enums'
 
@@ -41,10 +41,33 @@ export function isYoutubeUrl(value: string): boolean {
   }
 }
 
+/**
+ * Id do vídeo de um link do YouTube (watch, youtu.be, shorts, embed, live), ou
+ * `null` se não for um link de vídeo válido. Só aceita os hosts de
+ * `isYoutubeUrl` e um id de 11 caracteres.
+ */
+export function youtubeVideoId(value: string): string | null {
+  if (!isYoutubeUrl(value)) return null
+  const url = new URL(value)
+  const parts = url.pathname.split('/').filter(Boolean)
+  const candidate =
+    url.hostname.toLowerCase() === 'youtu.be'
+      ? parts[0]
+      : url.pathname === '/watch'
+        ? url.searchParams.get('v')
+        : ['shorts', 'embed', 'live', 'v'].includes(parts[0] ?? '')
+          ? parts[1]
+          : undefined
+  return candidate && /^[A-Za-z0-9_-]{11}$/.test(candidate) ? candidate : null
+}
+
 const MAX_STYLES = 3
 
 /** Teto do preço de um produto: R$ 100.000,00. */
 export const MAX_PRICE_CENTS = 100_000_00
+
+/** Limite do nome do produto: cabe em poucas linhas no card da loja. */
+export const PRODUCT_TITLE_MAX = 60
 
 // Rascunho: tudo opcional, só limita tamanho e formato. O que é obrigatório
 // para enviar à análise fica em `productSubmitSchema`.
@@ -52,7 +75,7 @@ export const productDraftSchema = z
   .object({
     kinds: z.array(z.enum(PRODUCT_KINDS)).max(4).default([]),
     kindOther: z.string().trim().max(60).optional(),
-    title: z.string().trim().max(80).default(''),
+    title: z.string().trim().max(PRODUCT_TITLE_MAX).default(''),
     shortDescription: z.string().trim().max(120).default(''),
     // "Sobre o pack" (vira `description` no banco)
     about: z.string().trim().max(4000).default(''),
@@ -189,8 +212,9 @@ export const FILE_RULES: Record<
   DELIVERABLE: { maxBytes: 200 * MB, contentTypes: 'any', maxCount: 20, public: false },
   PREVIEW_AUDIO: {
     maxBytes: 50 * MB,
-    // audio/mp3: o que alguns navegadores no Windows informam para .mp3
-    contentTypes: ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav'],
+    // audio/mp3: o que alguns navegadores no Windows informam para .mp3.
+    // image/jpeg: a prévia também pode ser uma imagem (JPG).
+    contentTypes: ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'image/jpeg'],
     maxCount: 1,
     public: true,
   },

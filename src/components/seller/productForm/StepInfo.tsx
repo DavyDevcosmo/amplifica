@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
-import { PRODUCT_KINDS } from '@/schemas/productSchema'
+import { PRODUCT_KINDS, PRODUCT_TITLE_MAX } from '@/schemas/productSchema'
 import { CARD, FIELD, FOCUS, H2, HELP, INPUT, LABEL, SUB, TEXTAREA } from './formStyles'
 import { SHORT_DESCRIPTION_MAX, type WizardDraft } from './wizardSteps'
 
@@ -119,24 +119,36 @@ export function StepInfo({
           <Input
             id={`${id}-title`}
             value={draft.title}
-            maxLength={80}
+            maxLength={PRODUCT_TITLE_MAX}
             placeholder={t('titlePlaceholder')}
+            aria-describedby={`${id}-title-count`}
             onChange={(event) => onChange({ title: event.target.value })}
             className={INPUT}
           />
+          <p id={`${id}-title-count`} className={cn(HELP, 'tabular-nums')}>
+            {t('titleCount', { count: draft.title.length, max: PRODUCT_TITLE_MAX })}
+          </p>
         </div>
         <div className={FIELD}>
           <label htmlFor={`${id}-short`} className={LABEL}>
             {t('shortDescription')}
           </label>
-          <Input
+          {/* Textarea (e não input) para o texto quebrar de linha ao chegar na
+              borda, inclusive no celular; a descrição curta é uma frase só,
+              então as quebras de linha digitadas viram espaço. */}
+          <Textarea
             id={`${id}-short`}
+            rows={3}
             value={draft.shortDescription}
             maxLength={SHORT_DESCRIPTION_MAX}
             placeholder={t('shortDescriptionPlaceholder')}
             aria-describedby={`${id}-short-count`}
-            onChange={(event) => onChange({ shortDescription: event.target.value })}
-            className={INPUT}
+            onChange={(event) =>
+              onChange({
+                shortDescription: event.target.value.replace(/\s*[\r\n]+\s*/g, ' '),
+              })
+            }
+            className={cn(TEXTAREA, 'wrap-anywhere')}
           />
           <p id={`${id}-short-count`} className={cn(HELP, 'tabular-nums')}>
             {t('shortDescriptionCount', {

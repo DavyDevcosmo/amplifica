@@ -74,7 +74,7 @@ export function ProductRow({
       </span>
 
       <div className={cn(AREA.info, 'flex min-w-0 flex-col gap-1.5 md:gap-1')}>
-        <strong className="text-base leading-[1.375rem] font-bold">
+        <strong className="text-base leading-[1.375rem] font-bold wrap-anywhere">
           {product.title}
         </strong>
         <span className="text-[0.8125rem] leading-[1.125rem] text-ardosia">{meta}</span>

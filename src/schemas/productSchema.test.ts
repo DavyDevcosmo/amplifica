@@ -3,9 +3,11 @@ import {
   isEditable,
   isYoutubeUrl,
   listStatusOf,
+  PRODUCT_TITLE_MAX,
   productDraftSchema,
   productSubmitSchema,
   submitChecklist,
+  youtubeVideoId,
 } from './productSchema'
 
 const valid = {
@@ -168,5 +170,52 @@ describe('submitChecklist', () => {
       { id: 'files', ok: true },
       { id: 'price', ok: true },
     ])
+  })
+})
+
+describe('limite do nome do produto', () => {
+  test('aceita até o limite e recusa um caractere a mais', () => {
+    expect(
+      productDraftSchema.safeParse({ title: 'a'.repeat(PRODUCT_TITLE_MAX) }).success,
+    ).toBe(true)
+    expect(
+      productDraftSchema.safeParse({ title: 'a'.repeat(PRODUCT_TITLE_MAX + 1) })
+        .success,
+    ).toBe(false)
+  })
+})
+
+describe('youtubeVideoId', () => {
+  const ID = 'dQw4w9WgXcQ'
+
+  test.each([
+    `https://www.youtube.com/watch?v=${ID}`,
+    `https://youtube.com/watch?v=${ID}&t=10s`,
+    `https://m.youtube.com/watch?v=${ID}`,
+    `https://youtu.be/${ID}`,
+    `https://youtu.be/${ID}?si=abc123`,
+    `https://www.youtube.com/shorts/${ID}`,
+    `https://www.youtube.com/embed/${ID}`,
+    `https://www.youtube.com/live/${ID}`,
+  ])('extrai o id de %s', (url) => {
+    expect(youtubeVideoId(url)).toBe(ID)
+  })
+
+  test.each([
+    [
+      'host que só começa com youtube.com',
+      `https://youtube.com.evil.com/watch?v=${ID}`,
+    ],
+    ['host terminando em youtube.com', `https://evilyoutube.com/watch?v=${ID}`],
+    ['youtu.be falso', `https://youtu.be.evil.com/${ID}`],
+    ['canal', 'https://www.youtube.com/@canal'],
+    ['playlist sem id', 'https://www.youtube.com/playlist?list=PL123'],
+    ['watch sem v', 'https://www.youtube.com/watch'],
+    ['id curto', 'https://www.youtube.com/watch?v=abc'],
+    ['id longo', `https://www.youtube.com/watch?v=${ID}extra`],
+    ['texto que não é URL', 'não é um link'],
+    ['string vazia', ''],
+  ])('devolve null: %s', (_name, url) => {
+    expect(youtubeVideoId(url)).toBeNull()
   })
 })

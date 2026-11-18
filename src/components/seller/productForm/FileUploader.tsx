@@ -60,6 +60,12 @@ const COPY: Record<FileKind, { label: string; button: string; hint: string }> = 
   COVER_IMAGE: { label: 'cover', button: 'coverButton', hint: 'coverHint' },
 }
 
+// A prévia aceita JPG além de áudio; o tipo do arquivo salvo não chega ao
+// form, então a extensão do nome decide entre miniatura e player.
+function isImageName(fileName: string) {
+  return /.(jpe?g)$/i.test(fileName)
+}
+
 const ACCEPT: Record<FileKind, string | undefined> = {
   DELIVERABLE: undefined,
   PREVIEW_AUDIO: (FILE_RULES.PREVIEW_AUDIO.contentTypes as string[]).join(','),
@@ -289,11 +295,30 @@ export function FileUploader({
       {single && kind === 'PREVIEW_AUDIO' ? (
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
-            <PreviewPlayer
-              url={single.url}
-              fileName={single.fileName}
-              detail={formatFileSize(single.sizeBytes, locale)}
-            />
+            {isImageName(single.fileName) ? (
+              <div className="flex items-center gap-3 rounded-tile bg-card p-2">
+                {single.url ? (
+                  // biome-ignore lint/performance/noImgElement: URL pública do R2, sem otimização do Next
+                  <img
+                    src={single.url}
+                    alt={single.fileName}
+                    className="size-14 flex-none rounded-lg object-cover"
+                  />
+                ) : null}
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                  {single.fileName}
+                </span>
+                <span className="flex-none text-sm text-ardosia tabular-nums">
+                  {formatFileSize(single.sizeBytes, locale)}
+                </span>
+              </div>
+            ) : (
+              <PreviewPlayer
+                url={single.url}
+                fileName={single.fileName}
+                detail={formatFileSize(single.sizeBytes, locale)}
+              />
+            )}
           </div>
           {removeButton(single)}
         </div>
