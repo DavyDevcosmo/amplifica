@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 
 // As mensagens são chaves do namespace `errors` (src/messages/<locale>/errors.json).
 export const becomeSellerSchema = z.object({

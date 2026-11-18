@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { passwordSchema, personNameSchema } from '@/schemas/commonSchema'
 
 export const updateProfileSchema = z.object({

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { personNameSchema } from '@/schemas/commonSchema'
 
 const confirmPasswordField = z.string().min(1, 'confirmPasswordRequired')
