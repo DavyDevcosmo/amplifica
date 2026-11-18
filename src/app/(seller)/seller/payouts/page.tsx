@@ -1,22 +1,38 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { SellerPageHeader } from '@/components/seller/shell/SellerPageHeader'
-import { Button } from '@/components/ui/button'
-import { requireSeller } from '@/server/queries/sellerQueries'
+import { buttonVariants } from '@/components/ui/button'
+import { stripeEnabled } from '@/lib/env'
+import { cn } from '@/lib/utils'
+import { getPayoutAccountStatus, requireSeller } from '@/server/queries/sellerQueries'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('seller.payouts')
   return { title: t('meta') }
 }
 
-export default async function SellerPayoutsPage() {
+export default async function SellerPayoutsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ stripe?: string }>
+}) {
   // O guard do layout não roda de novo em navegação no client: confere aqui.
   const { seller } = await requireSeller()
 
-  const [t, tBanner] = await Promise.all([
+  const [t, { stripe }, status] = await Promise.all([
     getTranslations('seller.payouts'),
-    getTranslations('seller.dashboard.banner'),
+    searchParams,
+    getPayoutAccountStatus(seller),
   ])
+
+  const verified = status === 'VERIFIED'
+  // Links de rota (não <form>): a Stripe também volta por GET para essas URLs.
+  const action = verified
+    ? { href: '/api/seller/stripe/dashboard', label: t('dashboard') }
+    : {
+        href: '/api/seller/stripe/onboarding',
+        label: status === 'NOT_STARTED' ? t('connect') : t('continue'),
+      }
 
   return (
     <div className="flex flex-col gap-6">
@@ -30,21 +46,37 @@ export default async function SellerPayoutsPage() {
           {t('cardLabel')}
         </h2>
         <p className="font-display text-[1.75rem] leading-[1.1] md:text-[2rem]">
-          {t(`status.${seller.stripeAccountStatus}`)}
+          {t(`status.${status}`)}
         </p>
-        <p className="text-sm leading-[1.3125rem] text-ardosia">{tBanner('body')}</p>
+        <p className="text-sm leading-[1.3125rem] text-ardosia">
+          {t(`note.${status}`)}
+        </p>
 
-        <div className="flex flex-col gap-2">
-          <Button size="lg" disabled aria-describedby="payouts-connect-note">
-            {t('connect')}
-          </Button>
+        {stripe === 'erro' ? (
           <p
-            id="payouts-connect-note"
-            className="text-sm leading-[1.3125rem] text-ardosia"
+            role="alert"
+            className="text-sm leading-[1.3125rem] text-destructive-strong"
           >
-            {t('connectNote')}
+            {t('error')}
           </p>
-        </div>
+        ) : null}
+
+        {stripeEnabled ? (
+          <a
+            href={action.href}
+            className={cn(
+              buttonVariants({
+                size: 'lg',
+                variant: verified ? 'outline-strong' : 'default',
+              }),
+              'self-start',
+            )}
+          >
+            {action.label}
+          </a>
+        ) : (
+          <p className="text-sm leading-[1.3125rem] text-ardosia">{t('unavailable')}</p>
+        )}
       </section>
     </div>
   )

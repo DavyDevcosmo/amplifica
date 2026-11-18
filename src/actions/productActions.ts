@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { getTranslations } from 'next-intl/server'
-import { z } from 'zod'
+import * as z from 'zod'
 import { type ActionResult, fail, ok } from '@/lib/actionResult'
 import { invalidInputFailure, sessionExpiredFailure } from '@/lib/authErrors'
 import {
@@ -38,12 +38,20 @@ const PRODUCTS_PATH = '/seller/products'
 type SellerGate = { sellerId: string } | { failure: ActionResult<never> }
 
 // Vendedor da sessão. Sem sessão/perfil: sessão expirada; suspenso: falha.
-async function currentSellerId(): Promise<SellerGate> {
+// `requireStripe`: criar e enviar produto exigem a conta Stripe verificada
+// (regra do produto — ver PRODUCT.md); editar rascunho e arquivos, não.
+async function currentSellerId(
+  options: { requireStripe?: boolean } = {},
+): Promise<SellerGate> {
   const context = await getCurrentSeller()
   if (!context) return { failure: await sessionExpiredFailure() }
   if (context.seller.status === 'SUSPENDED') {
     const t = await getTranslations('errors')
     return { failure: fail(t('actionFailed')) }
+  }
+  if (options.requireStripe && context.seller.stripeAccountStatus !== 'VERIFIED') {
+    const t = await getTranslations('errors')
+    return { failure: fail(t('seller.stripeRequired'), { code: 'STRIPE_REQUIRED' }) }
   }
   return { sellerId: context.seller.id }
 }
@@ -94,7 +102,7 @@ export async function createProductDraftAction(
   const parsed = productDraftSchema.safeParse(input)
   if (!parsed.success) return invalidInputFailure(parsed.error.issues[0]?.message)
 
-  const gate = await currentSellerId()
+  const gate = await currentSellerId({ requireStripe: true })
   if ('failure' in gate) return gate.failure
 
   try {
@@ -133,7 +141,7 @@ export async function submitProductAction(
   const id = productIdSchema.safeParse(productId)
   if (!id.success) return notFoundFailure()
 
-  const gate = await currentSellerId()
+  const gate = await currentSellerId({ requireStripe: true })
   if ('failure' in gate) return gate.failure
 
   try {

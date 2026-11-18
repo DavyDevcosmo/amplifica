@@ -1,10 +1,14 @@
 import { expect, type Page, test } from '@playwright/test'
+import { verifySellerStripe } from './helpers/db'
 import { clearMailbox } from './helpers/mailbox'
 import { signUpAndLogin, uniqueEmail } from './helpers/session'
 
 // Área do vendedor (/becomeSeller e /seller/*). Cada teste cria a própria
 // conta; os e-mails ficam na caixa fake (E2E=true) e nada vai para o Resend.
 // Upload de arquivo de produto: ver o último teste (precisa de R2 real).
+// Criar produto exige a conta Stripe verificada: os testes que criam produto
+// marcam o vendedor como VERIFIED direto no banco de teste (id fake
+// `acct_e2e_...`), sem nunca chamar a Stripe.
 
 const PRODUCT_URL = /\/seller\/products\/([^/?]+)\/edit\?etapa=2$/
 
@@ -12,14 +16,29 @@ test.beforeAll(async () => {
   await clearMailbox()
 })
 
-/** Cadastro + onboarding: deixa a página no Painel de um vendedor novo. */
-async function signUpAsSeller(page: Page, tag: string, displayName: string) {
-  await signUpAndLogin(page, uniqueEmail(tag))
+/**
+ * Cadastro + onboarding: deixa a página no Painel de um vendedor novo. Por
+ * padrão já marca a conta Stripe como verificada (pode criar produto);
+ * `stripe: 'none'` deixa o vendedor como o onboarding o cria (NOT_STARTED).
+ */
+async function signUpAsSeller(
+  page: Page,
+  tag: string,
+  displayName: string,
+  { stripe = 'verified' }: { stripe?: 'verified' | 'none' } = {},
+) {
+  const email = uniqueEmail(tag)
+  await signUpAndLogin(page, email)
   await page.goto('/seller')
   await expect(page).toHaveURL('/becomeSeller')
   await page.getByLabel('Nome de vendedor').fill(displayName)
   await page.getByRole('button', { name: 'Começar a vender' }).click()
   await expect(page).toHaveURL('/seller')
+  if (stripe === 'verified') {
+    await verifySellerStripe(email)
+    await page.reload()
+  }
+  return email
 }
 
 /**
@@ -54,7 +73,8 @@ async function pageOverflowsHorizontally(page: Page) {
 }
 
 test('vendedor novo: vira vendedor, cria rascunho, vê checklist', async ({ page }) => {
-  await signUpAndLogin(page, uniqueEmail('seller-new'))
+  const email = uniqueEmail('seller-new')
+  await signUpAndLogin(page, email)
 
   // sem perfil de vendedor: /seller manda para o onboarding
   await page.goto('/seller')
@@ -68,6 +88,10 @@ test('vendedor novo: vira vendedor, cria rascunho, vê checklist', async ({ page
   await expect(
     page.getByRole('heading', { name: 'Seu primeiro preset está perto' }),
   ).toBeVisible()
+
+  // criar produto exige a Stripe verificada (simulada no banco de teste)
+  await verifySellerStripe(email)
+  await page.reload()
 
   await page
     .getByRole('main')
@@ -94,6 +118,39 @@ test('vendedor novo: vira vendedor, cria rascunho, vê checklist', async ({ page
   const row = page.getByRole('listitem').filter({ hasText: 'Plexi 68 para Helix' })
   await expect(row).toBeVisible()
   await expect(row.getByRole('link', { name: 'Continuar' })).toBeVisible()
+})
+
+test('vendedor sem Stripe: "Novo produto" mostra o aviso em vez do formulário', async ({
+  page,
+}) => {
+  await signUpAsSeller(page, 'seller-no-stripe', 'Davi Timbres', { stripe: 'none' })
+
+  // o Painel avisa que falta conectar a Stripe
+  await expect(
+    page.getByRole('heading', { name: 'Falta um passo para começar a vender' }),
+  ).toBeVisible()
+
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: 'Novo produto' })
+    .first()
+    .click()
+  await expect(page).toHaveURL('/seller/products/new')
+
+  await expect(
+    page.getByRole('heading', { name: 'Conecte a Stripe para criar produtos' }),
+  ).toBeVisible()
+  // nada do formulário de produto
+  await expect(page.getByLabel('Nome do produto')).toHaveCount(0)
+  // cadastro ainda não começado: sem o texto de "pendente"
+  await expect(page.getByText('Seu cadastro na Stripe começou')).toHaveCount(0)
+
+  const cta = page
+    .getByRole('main')
+    .getByRole('link', { name: 'Conectar com a Stripe' })
+  await expect(cta).toHaveAttribute('href', '/seller/payouts')
+  await cta.click()
+  await expect(page).toHaveURL('/seller/payouts')
 })
 
 test('envio bloqueado sem arquivo do pack', async ({ page }) => {

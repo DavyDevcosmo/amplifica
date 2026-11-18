@@ -1,9 +1,12 @@
 import 'server-only'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
+import type { StripeAccountStatus } from '@/generated/prisma/enums'
 import type { SellerProfileModel } from '@/generated/prisma/models'
 import { getSession, requireUser } from '@/lib/auth'
+import { stripeEnabled } from '@/lib/env'
 import { prisma } from '@/lib/prisma'
+import { syncStripeAccountStatus } from '@/server/services/stripeConnectService'
 import { walletSummary } from '@/server/services/walletService'
 import type { SessionUser } from '@/types/auth'
 import { getSellerItems } from './salesQueries'
@@ -35,6 +38,24 @@ export async function requireSeller(): Promise<SellerContext> {
   }
   if (context.seller.status === 'SUSPENDED') redirect('/')
   return context
+}
+
+/**
+ * Status da conta Stripe para mostrar em Recebimentos. Enquanto não estiver
+ * verificada, relê na Stripe (a verificação pode terminar minutos depois de o
+ * vendedor voltar do cadastro). Se a Stripe falhar, mostra o último salvo.
+ */
+export async function getPayoutAccountStatus(
+  seller: Pick<SellerProfileModel, 'id' | 'stripeAccountId' | 'stripeAccountStatus'>,
+): Promise<StripeAccountStatus> {
+  if (!stripeEnabled || !seller.stripeAccountId) return seller.stripeAccountStatus
+  if (seller.stripeAccountStatus === 'VERIFIED') return 'VERIFIED'
+  try {
+    return await syncStripeAccountStatus(seller.id)
+  } catch (error) {
+    console.error('[stripe] sync on payouts', error)
+    return seller.stripeAccountStatus
+  }
 }
 
 // Resumo da barra lateral: quanto ainda está retido (venda paga, dentro dos

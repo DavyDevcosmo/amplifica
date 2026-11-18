@@ -38,8 +38,11 @@
   "spotifyInvalid": "Use um link do Spotify (open.spotify.com).",
   "deviceInvalid": "Pedaleira inválida.",
   "tooManyDevices": "Escolha no máximo 8 pedaleiras.",
+  "rejectionReasonTooShort": "Escreva o motivo com pelo menos 10 caracteres.",
+  "rejectionReasonTooLong": "O motivo pode ter até 500 caracteres.",
   "seller": {
     "productNotFound": "Produto não encontrado.",
+    "stripeRequired": "Conecte sua conta com a Stripe em Recebimentos para criar produtos.",
     "productLocked": "Este produto está em análise e não pode ser alterado agora.",
     "productIncomplete": "Complete o produto antes de enviar para análise.",
     "uploadsUnavailable": "O envio de arquivos está indisponível no momento.",
@@ -49,5 +52,19 @@
     "tooManyFiles": "Limite de arquivos atingido para este produto.",
     "uploadInvalid": "Envio inválido. Tente enviar o arquivo de novo.",
     "uploadMissing": "O arquivo não chegou. Tente enviar de novo."
+  },
+  "admin": {
+    "notAdmin": "Só a equipe do Amplifica pode fazer isso.",
+    "revisionNotFound": "Versão não encontrada.",
+    "alreadyReviewed": "Esta versão já foi analisada. Atualize a página para ver o resultado."
+  },
+  "checkout": {
+    "unavailable": "O pagamento não está disponível agora. Tente de novo mais tarde.",
+    "failed": "Não foi possível abrir o pagamento. Tente de novo.",
+    "NOT_FOUND": "Não encontramos este produto. Ele pode ter saído do ar.",
+    "OWN_PRODUCT": "Este produto é seu, então você não pode comprá-lo.",
+    "ALREADY_OWNED": "Você já tem este produto.",
+    "FREE": "Este produto é grátis e não passa pelo pagamento.",
+    "SELLER_UNAVAILABLE": "Este produto não está disponível para compra no momento."
   }
 }

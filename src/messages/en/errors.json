@@ -38,8 +38,11 @@
   "spotifyInvalid": "Use a Spotify link (open.spotify.com).",
   "deviceInvalid": "Invalid modeler.",
   "tooManyDevices": "Choose at most 8 modelers.",
+  "rejectionReasonTooShort": "Write the reason with at least 10 characters.",
+  "rejectionReasonTooLong": "The reason can have up to 500 characters.",
   "seller": {
     "productNotFound": "Product not found.",
+    "stripeRequired": "Connect your account with Stripe in Payouts to create products.",
     "productLocked": "This product is under review and cannot be changed right now.",
     "productIncomplete": "Complete the product before sending it for review.",
     "uploadsUnavailable": "File uploads are unavailable right now.",
@@ -49,5 +52,19 @@
     "tooManyFiles": "File limit reached for this product.",
     "uploadInvalid": "Invalid upload. Try sending the file again.",
     "uploadMissing": "The file did not arrive. Try sending it again."
+  },
+  "admin": {
+    "notAdmin": "Only the Amplifica team can do this.",
+    "revisionNotFound": "Version not found.",
+    "alreadyReviewed": "This version has already been reviewed. Refresh the page to see the result."
+  },
+  "checkout": {
+    "unavailable": "Payments are unavailable right now. Please try again later.",
+    "failed": "We couldn't open the payment. Please try again.",
+    "NOT_FOUND": "We couldn't find this product. It may have been taken down.",
+    "OWN_PRODUCT": "This product is yours, so you can't buy it.",
+    "ALREADY_OWNED": "You already have this product.",
+    "FREE": "This product is free and doesn't go through payment.",
+    "SELLER_UNAVAILABLE": "This product is not available for purchase right now."
   }
 }
