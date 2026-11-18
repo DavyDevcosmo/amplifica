@@ -1,9 +1,9 @@
 // Navegação principal da loja (cabeçalho e menu mobile). `key` é a chave do
-// texto em `nav` (src/messages/<locale>/ui.json). Enquanto o catálogo
-// (`/products`) não existe, Presets e Pedaleiras apontam pras seções da home.
+// texto em `nav` (src/messages/<locale>/ui.json). "Produtores" ainda não tem
+// página (/stores): o link já existe no cabeçalho do design e passa a
+// funcionar quando a lista de vendedores for feita.
 export const STORE_NAV = [
-  { key: 'presets', href: '/#catalogo' },
-  { key: 'pedalboards', href: '/#pedaleiras' },
-  { key: 'howItWorks', href: '/sell#como-funciona' },
-  { key: 'becomeSeller', href: '/sell' },
+  { key: 'explore', href: '/products' },
+  { key: 'producers', href: '/stores' },
+  { key: 'becomeProducer', href: '/sell' },
 ] as const

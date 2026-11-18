@@ -1,110 +1,62 @@
+import { UserIcon } from 'lucide-react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
+import { HeaderCart } from '@/components/layout/HeaderCart'
 import { HeaderPreferences } from '@/components/layout/HeaderPreferences'
+import { HeaderSearch } from '@/components/layout/HeaderSearch'
 import { Logo } from '@/components/layout/Logo'
 import { MobileNavMenu } from '@/components/layout/MobileNavMenu'
-import { STORE_NAV } from '@/components/layout/navItems'
+import { StoreNav } from '@/components/layout/StoreNav'
 import { buttonVariants } from '@/components/ui/button'
 import { getSession } from '@/lib/auth'
 import { cn } from '@/lib/utils'
 
-const navLinkClass =
-  'inline-flex min-h-11 items-center rounded-full px-2.5 text-[0.75rem] font-semibold tracking-[0.12em] uppercase outline-none focus-visible:ring-2 focus-visible:ring-offset-2'
-
-// Cabeçalho da loja, compartilhado pelas áreas pública e do cliente. Lê a
-// sessão aqui (getSession é deduplicado por request): depois de uma action
-// que muda o usuário, um router.refresh() já traz o estado novo pra cá.
-//
-// `floating`: painel branco flutuando sobre a faixa noite (loja pública:
-// home, produto, vender), como na v4.
-// `solid`: faixa noite com o logo em branco (área da conta).
-export async function StoreHeader({
-  variant = 'solid',
-}: {
-  variant?: 'solid' | 'floating'
-}) {
+// Cabeçalho da loja, compartilhado pelas áreas pública e do cliente. Claro,
+// sem fio nem borda embaixo: quem separa o cabeçalho do conteúdo é o espaço.
+// Linha 1: marca, busca e ações (tema, idioma, carrinho, entrar), cada ação
+// com o nome sob o ícone. Linha 2 (lg+): os links principais, centralizados.
+// Abaixo de lg a busca desce para a própria linha e os links vão para o menu.
+// Lê a sessão aqui (getSession é deduplicado por request): depois de uma
+// action que muda o usuário, um router.refresh() já traz o estado novo pra cá.
+export async function StoreHeader() {
   const session = await getSession()
   const t = await getTranslations('nav')
-  const floating = variant === 'floating'
   const signedIn = Boolean(session)
 
   return (
-    <header
-      className={cn(
-        'sticky top-0 z-20 bg-noite',
-        floating ? 'pt-4 pb-3' : 'border-b border-celeste/20 text-white',
-      )}
-    >
-      <div className="mx-auto max-w-340 px-4 lg:px-8">
-        <div
-          className={cn(
-            'flex items-center gap-4',
-            floating
-              ? 'rounded-card border border-ardosia/12 bg-white py-2.5 pr-3 pl-4 text-preto shadow-float lg:pl-6'
-              : 'py-3',
-          )}
+    <header className="bg-card text-foreground">
+      <div className="mx-auto flex max-w-340 flex-wrap items-center gap-x-3 gap-y-3 px-4 pt-4 pb-3 lg:gap-x-10 lg:px-8 lg:pt-5 lg:pb-4">
+        <Link
+          href="/"
+          aria-label={t('home')}
+          className="flex min-h-11 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          <Link
-            href="/"
-            aria-label={t('home')}
-            className={cn(
-              'flex min-h-11 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-              floating
-                ? 'focus-visible:ring-marinho'
-                : 'focus-visible:ring-celeste focus-visible:ring-offset-noite',
-            )}
-          >
-            <Logo inverse={!floating} themed={false} />
-          </Link>
+          <Logo />
+        </Link>
 
-          <nav
-            aria-label={t('main')}
-            className={cn(
-              'ml-auto hidden items-center gap-1 lg:flex',
-              floating ? 'mr-2.5 text-ardosia' : 'mr-auto',
-            )}
-          >
-            {STORE_NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  navLinkClass,
-                  floating
-                    ? 'hover:text-preto focus-visible:ring-marinho'
-                    : 'hover:text-celeste focus-visible:ring-celeste focus-visible:ring-offset-noite',
-                )}
-              >
-                {t(item.key)}
-              </Link>
-            ))}
-          </nav>
+        <HeaderSearch className="order-last w-full lg:order-none lg:max-w-160 lg:flex-1" />
 
-          <div
-            className={cn('flex items-center gap-1.5', !floating && 'ml-auto lg:ml-0')}
-          >
-            <HeaderPreferences tone={floating ? 'onLight' : 'onDark'} />
-            {/* Link de navegação de verdade — não usa o componente Button
+        <div className="ml-auto flex items-center lg:gap-1">
+          <HeaderPreferences labelled />
+          <HeaderCart />
+          {/* Link de navegação de verdade — não usa o componente Button
               (Base UI força role="button" nele mesmo com render={<Link/>}). */}
-            <Link
-              href={signedIn ? '/account/profile' : '/login'}
-              className={cn(
-                buttonVariants({
-                  variant: floating ? 'default' : 'inverse',
-                  size: 'pill',
-                }),
-                'ml-1.5 hidden lg:inline-flex',
-              )}
-            >
-              {signedIn ? t('account') : t('signIn')}
-            </Link>
-            <MobileNavMenu
-              signedIn={signedIn}
-              onDark={!floating}
-              className="lg:hidden"
-            />
-          </div>
+          <Link
+            href={signedIn ? '/account/profile' : '/login'}
+            className={cn(
+              buttonVariants({ variant: 'ghost', size: 'lg' }),
+              'hidden h-14 min-w-16 flex-col gap-1 px-2 text-xs font-medium lg:inline-flex',
+            )}
+          >
+            <UserIcon aria-hidden className="size-5.5" />
+            {signedIn ? t('account') : t('signIn')}
+          </Link>
+          <MobileNavMenu signedIn={signedIn} className="lg:hidden" />
         </div>
+      </div>
+
+      <div className="mx-auto hidden max-w-340 justify-center px-8 pt-3 pb-2 lg:flex">
+        <StoreNav />
       </div>
     </header>
   )

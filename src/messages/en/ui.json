@@ -28,7 +28,15 @@
     "howItWorks": "How it works",
     "becomeSeller": "Become a seller",
     "sellerDashboard": "Seller dashboard",
-    "search": "Search"
+    "search": "Search",
+    "explore": "Explore",
+    "producers": "Producers",
+    "becomeProducer": "Become a producer",
+    "cart": "Cart",
+    "cartCount": "Cart, {count, plural, =0 {empty} one {# item} other {# items}}",
+    "searchLabel": "Search presets, IRs and sellers",
+    "searchPlaceholder": "Search presets, IRs, amps and sellers",
+    "searchSubmit": "Search"
   },
   "theme": {
     "label": "Theme",
@@ -230,10 +238,13 @@
   },
   "home": {
     "hero": {
-      "title": "Plug in the pedalboard.",
-      "titleAccent": "We handle the tone",
-      "lead": "Amplifica connects people who craft tones with people who want to play. Presets, IRs and captures.",
-      "imageAlt": "Black electric guitar leaning on an amp, with headphones and a cable on top of the amp and a pedalboard on the floor"
+      "title": "The tone you're after",
+      "titleEnd": "is ready to play.",
+      "lead": "Presets, IRs and tone matches made by guitarists for your modeler. Hear the preview, buy and download instantly.",
+      "cta": "Listen to presets",
+      "sell": "Sell my presets",
+      "imageAlt": "Floor modeler with its screen glowing blue, showing the waveform of a tone",
+      "compat": "Presets for"
     },
     "trust": {
       "label": "Guarantees",
@@ -247,7 +258,7 @@
       "secureText": "Processed by Stripe"
     },
     "catalog": {
-      "eyebrow": "01 · Which pedalboard do you play?",
+      "eyebrow": "Which pedalboard do you play?",
       "filterLabel": "Filter presets by pedalboard",
       "all": "All",
       "title": "Explore presets",
@@ -256,14 +267,22 @@
       "seeAll": "See all",
       "emptyTitle": "Nothing for {brand} yet",
       "emptyText": "No presets for this pedalboard yet. Check the IRs, which work on any modeler.",
-      "emptyAction": "Show all pedalboards"
+      "emptyAction": "Show all pedalboards",
+      "noneTitle": "No products published yet",
+      "noneText": "The first presets, IRs and captures will show up here as soon as sellers publish and get approved.",
+      "noneAction": "I want to sell"
     },
     "sellBand": {
-      "badge": "Founder Program",
       "title": "Sell your presets",
-      "text": "Publish presets, IRs and captures. No monthly fee, and early sellers pay 0% commission on their first {count} sales.",
+      "text": "Publish presets, IRs and tone matches you made. Publishing is free and needs no bank details: we only ask for them when you turn on sales.",
       "start": "Start selling",
-      "how": "How it works"
+      "how": "How it works",
+      "commissionLabel": "Commission",
+      "commissionText": "{percent}% per sale. No monthly fee.",
+      "founderLabel": "Founder",
+      "founderText": "Founder sellers pay 0% on their first {count} sales, for {days} days after launch.",
+      "payoutLabel": "Payouts",
+      "payoutText": "Each sale's balance is available to withdraw after {days} days."
     }
   },
   "product": {
@@ -303,9 +322,7 @@
     },
     "video": {
       "title": "Hear it played",
-      "play": "Play YouTube video: {title}",
-      "placeholder": "[Seller video on YouTube]",
-      "source": "YouTube · {duration}"
+      "play": "Play YouTube video: {title}"
     },
     "seller": {
       "eyebrow": "Who made this pack",
@@ -471,7 +488,7 @@
       "meta": "Start selling — Amplifica",
       "eyebrow": "Sell on Amplifica",
       "title": "Start selling",
-      "lead": "Publishing needs no bank details. You connect payouts only when you are ready to sell.",
+      "lead": "To publish, you need to be connected to Stripe. Stripe handles your verification and payouts.",
       "displayName": "Seller name",
       "displayNamePlaceholder": "How your name appears on your products",
       "bio": "About you",
@@ -495,8 +512,8 @@
       "newProduct": "New product",
       "banner": {
         "title": "One step left to start selling",
-        "body": "Your products can already be published, but they only go on sale once you connect your payout account. Registration and documents stay with Stripe, not with Amplifica.",
-        "cta": "Connect payouts"
+        "body": "To create and publish products, connect your account with Stripe. Registration and documents stay with Stripe, not with Amplifica.",
+        "cta": "Connect with Stripe"
       },
       "checklist": {
         "title": "Your first preset is close",
@@ -675,8 +692,17 @@
         "VERIFIED": "Connected",
         "RESTRICTED": "Needs attention at Stripe"
       },
-      "connect": "Connect payouts",
-      "connectNote": "Connecting to Stripe comes in the next step."
+      "connect": "Connect with Stripe",
+      "continue": "Continue Stripe setup",
+      "dashboard": "Open Stripe dashboard",
+      "note": {
+        "NOT_STARTED": "You will go to Stripe to enter your details and payout account. It takes a few minutes. Without this connection you cannot create products.",
+        "PENDING": "Stripe is still checking your details. If it asks for anything else, continue the setup from here.",
+        "VERIFIED": "All set: you can create products now. Balance and payouts live in the Stripe dashboard.",
+        "RESTRICTED": "Stripe needs more information to enable your account. Continue the setup to fix it."
+      },
+      "error": "Could not reach Stripe right now. Try again in a few minutes.",
+      "unavailable": "The Stripe connection is not configured in this environment."
     },
     "products": {
       "meta": "My products — Amplifica",
@@ -740,6 +766,13 @@
     },
     "productForm": {
       "metaNew": "New product — Amplifica",
+      "stripeRequired": {
+        "title": "Connect Stripe to create products",
+        "body": "To create and publish products, your account must be connected to Stripe. That is where your details and payout account live. Even free products need the connection.",
+        "pending": "Your Stripe setup has started but is not enabled yet. As soon as Stripe confirms it, you can create products.",
+        "cta": "Connect with Stripe",
+        "ctaContinue": "Continue Stripe setup"
+      },
       "metaEdit": "Edit product — Amplifica",
       "back": "My products",
       "titleNew": "New product",
@@ -796,6 +829,7 @@
         "aboutTitle": "About the product",
         "title": "Product name",
         "titlePlaceholder": "E.g. Plexi 68 for Helix",
+        "titleCount": "{count} of {max} characters",
         "shortDescription": "Short description",
         "shortDescriptionPlaceholder": "One sentence shown on the store card",
         "shortDescriptionCount": "{count} of {max} characters",
@@ -836,9 +870,9 @@
         "deliverable": "Pack files",
         "deliverableButton": "Upload files",
         "deliverableHint": "any format · up to 200 MB",
-        "preview": "Audio preview",
+        "preview": "Preview (audio or image)",
         "previewButton": "Upload preview",
-        "previewHint": "MP3 or WAV · up to 50 MB",
+        "previewHint": "MP3, WAV or JPG · up to 50 MB",
         "previewHelp": "Helps buyers hear the sound first. Play through the pack's rig, no third-party music.",
         "cover": "Cover",
         "coverButton": "Upload 16:10 image",
@@ -955,6 +989,205 @@
       "save": "Save changes",
       "saving": "Saving…",
       "saved": "Changes saved"
+    }
+  },
+  "admin": {
+    "meta": {
+      "queue": "Product review"
+    },
+    "shell": {
+      "area": "Team",
+      "backToStore": "Back to store"
+    },
+    "queue": {
+      "eyebrow": "Team",
+      "title": "Product review",
+      "subtitle": "Oldest first. Open each submission and check the material before deciding.",
+      "count": "{count, plural, =0 {No submissions} one {# submission waiting} other {# submissions waiting}}",
+      "emptyTitle": "Nothing waiting for review",
+      "emptyText": "When a seller submits a product or an edit, it shows up here.",
+      "newProduct": "New product",
+      "edit": "Edit · version {version}",
+      "submitted": "Submitted {date}, {time}",
+      "by": "by {seller}",
+      "open": "Review"
+    },
+    "review": {
+      "back": "Review queue",
+      "eyebrowNew": "New product · version {version}",
+      "eyebrowEdit": "Edit of a published product",
+      "replaces": "Version {version} replaces version {live}, which stays live until approval.",
+      "seller": "Seller",
+      "founder": "Founder",
+      "submitted": "Submitted {date}, {time}",
+      "sections": {
+        "page": "Product page",
+        "classification": "Classification",
+        "price": "Price and compatibility",
+        "media": "Preview and media",
+        "deliverables": "Delivery files"
+      },
+      "fields": {
+        "title": "Title",
+        "shortDescription": "Short description",
+        "about": "About the pack",
+        "includes": "What's included",
+        "changelog": "What changed in this version",
+        "kinds": "Type",
+        "styles": "Styles",
+        "capturedAmp": "Captured amp",
+        "captureKind": "Capture type",
+        "price": "Price",
+        "compatibility": "Compatibility",
+        "inspiredBy": "Inspired by",
+        "cover": "Cover",
+        "previewAudio": "Audio preview",
+        "youtube": "YouTube video"
+      },
+      "empty": "Not provided",
+      "free": "Free",
+      "noPrice": "No price",
+      "coverAlt": "Cover submitted for {title}",
+      "noCover": "No cover",
+      "noPreview": "No audio preview",
+      "noFileUrl": "File uploaded, but public storage is not configured in this environment.",
+      "noDeliverables": "No delivery files.",
+      "download": "Download",
+      "downloadLabel": "Download {name}"
+    },
+    "decision": {
+      "title": "Decision",
+      "text": "Approving puts this version live. Rejecting sends it back to the seller with the reason.",
+      "approve": "Approve and publish",
+      "reject": "Reject",
+      "reasonLabel": "Rejection reason",
+      "reasonHelp": "The seller will read this text. Say what needs to change.",
+      "reasonCount": "{count}/{max}",
+      "sendReject": "Send rejection",
+      "cancel": "Cancel",
+      "approved": "Product approved and published.",
+      "rejected": "Rejection sent to the seller."
+    },
+    "result": {
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "DRAFT": "Draft",
+      "by": "by {name} on {date}, {time}",
+      "reason": "Reason sent to the seller"
+    },
+    "devices": {
+      "KEMPER": "Kemper",
+      "LINE6_HELIX": "Line 6 Helix",
+      "QUAD_CORTEX": "Quad Cortex",
+      "TONEX": "Tonex",
+      "NEURAL_DSP_PLUGIN": "Neural DSP plugin",
+      "FRACTAL": "Fractal",
+      "BOSS": "Boss",
+      "HEADRUSH": "HeadRush",
+      "UNIVERSAL_IR": "Universal IR",
+      "OTHER": "Other"
+    }
+  },
+  "checkout": {
+    "meta": "Checkout",
+    "title": "Checkout",
+    "summary": "Order summary",
+    "bySeller": "by {seller}",
+    "total": "Total",
+    "pay": "Continue to payment",
+    "redirecting": "Opening payment…",
+    "secure": "Payment happens on Stripe's secure page. Amplifica never sees your card details.",
+    "guarantee": "Refund within {days} days.",
+    "backToStore": "Back to the store",
+    "unavailable": "Payments are not available in this environment yet.",
+    "missing": "Pick a product in the store to buy.",
+    "success": {
+      "meta": "Purchase",
+      "paidTitle": "Payment confirmed",
+      "paidBody": "Thanks for your purchase! Your access has been recorded.",
+      "pendingTitle": "Confirming your payment",
+      "pendingBody": "We are waiting for Stripe to confirm. It takes a few seconds and this page updates by itself.",
+      "failedTitle": "The payment didn't go through",
+      "failedBody": "You were not charged and no access was granted. You can try again.",
+      "notFoundTitle": "Order not found",
+      "notFoundBody": "We couldn't find an order of yours for this payment.",
+      "itemsLabel": "Order items",
+      "continue": "Keep exploring"
+    }
+  },
+  "catalogPage": {
+    "meta": "Explore presets, IRs and captures — Amplifica",
+    "title": "Catalog",
+    "titleType": {
+      "preset": "Presets",
+      "ir": "IRs",
+      "capture": "Captures"
+    },
+    "titleFor": "{what} for {device}",
+    "device": {
+      "all": "All modelers",
+      "selected": "Modeler: {name}",
+      "title": "Which modeler do you play?",
+      "help": "We only show products that work on it.",
+      "close": "Close",
+      "group": "Modelers"
+    },
+    "type": {
+      "label": "Type",
+      "all": "All types",
+      "preset": "Preset",
+      "ir": "IR",
+      "capture": "Capture"
+    },
+    "style": {
+      "label": "Style",
+      "all": "All styles"
+    },
+    "price": {
+      "label": "Price",
+      "all": "Any price",
+      "free": "Free",
+      "u30": "Up to R$ 30",
+      "u60": "Up to R$ 60"
+    },
+    "sort": {
+      "label": "Sort",
+      "recent": "Newest",
+      "low": "Lowest price",
+      "high": "Highest price"
+    },
+    "menuValue": "{label}: {value}",
+    "filtersLabel": "Filters",
+    "clear": "Clear filters",
+    "resultCount": "{count, plural, =0 {No products} one {# product} other {# products}}",
+    "productsHeading": "Products",
+    "empty": {
+      "title": "No products for {filters}",
+      "anyFilters": "these filters",
+      "text": "Remove a filter or pick another modeler. New products arrive every week."
+    },
+    "storeEmpty": {
+      "title": "The first tones are on their way",
+      "text": "There are no published products yet. If you make presets, IRs or captures, publish yours and be the first one here.",
+      "action": "I want to sell"
+    },
+    "card": {
+      "by": "by {seller}",
+      "free": "Free",
+      "open": "{title}, {price}, by {seller}",
+      "addToCart": "Add {title} to cart",
+      "removeFromCart": "Remove {title} from cart",
+      "addHint": "Add to cart",
+      "inCartHint": "In your cart"
+    },
+    "pagination": {
+      "label": "Pagination",
+      "showing": "Showing {from}–{to} of {total}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "nextShort": "Next",
+      "page": "Go to page {page}",
+      "current": "Page {page}, current"
     }
   }
 }

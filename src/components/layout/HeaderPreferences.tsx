@@ -9,22 +9,24 @@ const TONE_CLASS = {
   auto: '',
   // sobre marinho/preto, nos dois temas
   onDark: 'text-white! hover:bg-white/10! hover:text-white!',
-  // sobre o painel branco do cabeçalho flutuante, nos dois temas
+  // sobre painel claro, nos dois temas
   onLight: 'text-preto! hover:bg-creme! hover:text-preto!',
 } as const
 
 // Tema e idioma: os dois botões de preferência de todo cabeçalho.
 export function HeaderPreferences({
   tone = 'auto',
+  labelled = false,
   className,
 }: {
   tone?: keyof typeof TONE_CLASS
+  labelled?: boolean
   className?: string
 }) {
   return (
     <div className={cn('flex items-center', className)}>
-      <ThemeToggle className={TONE_CLASS[tone]} />
-      <LanguageSwitcher className={TONE_CLASS[tone]} />
+      <ThemeToggle className={TONE_CLASS[tone]} labelled={labelled} />
+      <LanguageSwitcher className={TONE_CLASS[tone]} labelled={labelled} />
     </div>
   )
 }

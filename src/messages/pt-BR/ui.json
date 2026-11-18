@@ -28,7 +28,15 @@
     "howItWorks": "Como funciona",
     "becomeSeller": "Seja vendedor",
     "sellerDashboard": "Painel do vendedor",
-    "search": "Buscar"
+    "search": "Buscar",
+    "explore": "Explorar",
+    "producers": "Produtores",
+    "becomeProducer": "Vire produtor",
+    "cart": "Carrinho",
+    "cartCount": "Carrinho, {count, plural, =0 {vazio} one {# item} other {# itens}}",
+    "searchLabel": "Buscar presets, IRs e vendedores",
+    "searchPlaceholder": "Buscar presets, IRs, amplificadores e vendedores",
+    "searchSubmit": "Pesquisar"
   },
   "theme": {
     "label": "Tema",
@@ -230,10 +238,13 @@
   },
   "home": {
     "hero": {
-      "title": "Liga a pedaleira.",
-      "titleAccent": "O som a gente resolve",
-      "lead": "O Amplifica junta quem cria sons com quem quer tocar. Presets, IRs e captures.",
-      "imageAlt": "Guitarra elétrica preta apoiada num amplificador, com fone de ouvido e cabo sobre o amp e uma pedaleira no chão"
+      "title": "O timbre que você procura",
+      "titleEnd": "já está pronto.",
+      "lead": "Presets, IRs e tone match criados por guitarristas para a sua pedaleira. Ouça a prévia, compre e baixe na hora.",
+      "cta": "Ouvir os presets",
+      "sell": "Vender meus presets",
+      "imageAlt": "Pedaleira de chão com a tela acesa em azul mostrando a forma de onda de um timbre",
+      "compat": "Presets para"
     },
     "trust": {
       "label": "Garantias",
@@ -247,7 +258,7 @@
       "secureText": "Processado pela Stripe"
     },
     "catalog": {
-      "eyebrow": "01 · Qual é a sua pedaleira?",
+      "eyebrow": "Qual é a sua pedaleira?",
       "filterLabel": "Filtrar presets por pedaleira",
       "all": "Todas",
       "title": "Explore os presets",
@@ -256,14 +267,22 @@
       "seeAll": "Ver todos",
       "emptyTitle": "Nada para {brand} ainda",
       "emptyText": "Ainda não há presets para essa pedaleira. Veja os IRs, que funcionam em qualquer modelador.",
-      "emptyAction": "Ver todas as pedaleiras"
+      "emptyAction": "Ver todas as pedaleiras",
+      "noneTitle": "Ainda não há produtos publicados",
+      "noneText": "Os primeiros presets, IRs e captures aparecem aqui assim que os vendedores publicarem e forem aprovados.",
+      "noneAction": "Quero vender"
     },
     "sellBand": {
-      "badge": "Programa Fundador",
       "title": "Venda seus presets",
-      "text": "Publique presets, IRs e captures. Sem mensalidade, e os primeiros vendedores têm 0% de comissão nas {count} primeiras vendas.",
+      "text": "Publique presets, IRs e tone match criados por você. Publicar é grátis e não pede dado bancário: ele só é pedido quando você ativa as vendas.",
       "start": "Começar a vender",
-      "how": "Como funciona"
+      "how": "Como funciona",
+      "commissionLabel": "Comissão",
+      "commissionText": "{percent}% por venda. Sem mensalidade.",
+      "founderLabel": "Fundador",
+      "founderText": "Vendedor fundador paga 0% nas {count} primeiras vendas, por {days} dias a partir do lançamento.",
+      "payoutLabel": "Recebimento",
+      "payoutText": "O saldo de cada venda libera para saque em {days} dias."
     }
   },
   "product": {
@@ -303,9 +322,7 @@
     },
     "video": {
       "title": "Veja tocando",
-      "play": "Reproduzir vídeo do YouTube: {title}",
-      "placeholder": "[Vídeo do vendedor no YouTube]",
-      "source": "YouTube · {duration}"
+      "play": "Reproduzir vídeo do YouTube: {title}"
     },
     "seller": {
       "eyebrow": "Quem criou este pack",
@@ -471,7 +488,7 @@
       "meta": "Comece a vender — Amplifica",
       "eyebrow": "Vender na Amplifica",
       "title": "Comece a vender",
-      "lead": "Publicar não pede dados bancários. Você conecta o recebimento só quando quiser vender.",
+      "lead": "Para publicar, você precisa estar conectado com a Stripe. É ela que cuida do seu cadastro e do recebimento.",
       "displayName": "Nome de vendedor",
       "displayNamePlaceholder": "Como seu nome aparece nos seus produtos",
       "bio": "Sobre você",
@@ -495,8 +512,8 @@
       "newProduct": "Novo produto",
       "banner": {
         "title": "Falta um passo para começar a vender",
-        "body": "Seus produtos já podem ser publicados, mas só ficam à venda depois que você conecta a conta de recebimento. O cadastro e os documentos ficam com a Stripe, não com a Amplifica.",
-        "cta": "Conectar recebimento"
+        "body": "Para criar e publicar produtos, conecte sua conta com a Stripe. O cadastro e os documentos ficam com a Stripe, não com a Amplifica.",
+        "cta": "Conectar com a Stripe"
       },
       "checklist": {
         "title": "Seu primeiro preset está perto",
@@ -675,8 +692,17 @@
         "VERIFIED": "Conectado",
         "RESTRICTED": "Precisa de atenção na Stripe"
       },
-      "connect": "Conectar recebimento",
-      "connectNote": "A conexão com a Stripe chega na próxima etapa."
+      "connect": "Conectar com a Stripe",
+      "continue": "Continuar cadastro na Stripe",
+      "dashboard": "Abrir painel da Stripe",
+      "note": {
+        "NOT_STARTED": "Você vai para a página da Stripe para informar seus dados e a conta de recebimento. Leva poucos minutos. Sem a conexão, não dá para criar produtos.",
+        "PENDING": "A Stripe ainda está conferindo seus dados. Se ela pedir mais alguma informação, continue o cadastro por aqui.",
+        "VERIFIED": "Tudo certo: você já pode criar produtos. Saldo e saques ficam no painel da Stripe.",
+        "RESTRICTED": "A Stripe precisa de mais informações para liberar sua conta. Continue o cadastro para resolver."
+      },
+      "error": "Não deu para falar com a Stripe agora. Tente de novo em alguns minutos.",
+      "unavailable": "A conexão com a Stripe não está configurada neste ambiente."
     },
     "products": {
       "meta": "Meus produtos — Amplifica",
@@ -740,6 +766,13 @@
     },
     "productForm": {
       "metaNew": "Novo produto — Amplifica",
+      "stripeRequired": {
+        "title": "Conecte a Stripe para criar produtos",
+        "body": "Para criar e publicar produtos, sua conta precisa estar conectada com a Stripe. É lá que ficam seu cadastro e a conta de recebimento. Mesmo produto grátis precisa da conexão.",
+        "pending": "Seu cadastro na Stripe começou, mas ainda não foi liberado. Assim que a Stripe confirmar, você já pode criar.",
+        "cta": "Conectar com a Stripe",
+        "ctaContinue": "Continuar cadastro na Stripe"
+      },
       "metaEdit": "Editar produto — Amplifica",
       "back": "Meus produtos",
       "titleNew": "Novo produto",
@@ -796,6 +829,7 @@
         "aboutTitle": "Sobre o produto",
         "title": "Nome do produto",
         "titlePlaceholder": "Ex.: Plexi 68 para Helix",
+        "titleCount": "{count} de {max} caracteres",
         "shortDescription": "Descrição curta",
         "shortDescriptionPlaceholder": "Uma frase que aparece no card da loja",
         "shortDescriptionCount": "{count} de {max} caracteres",
@@ -836,9 +870,9 @@
         "deliverable": "Arquivos do pack",
         "deliverableButton": "Enviar arquivos",
         "deliverableHint": "qualquer formato · até 200 MB",
-        "preview": "Prévia em áudio",
+        "preview": "Prévia (áudio ou imagem)",
         "previewButton": "Enviar prévia",
-        "previewHint": "MP3 ou WAV · até 50 MB",
+        "previewHint": "MP3, WAV ou JPG · até 50 MB",
         "previewHelp": "Ajuda quem vai comprar a ouvir o som antes. Toque no equipamento do pack, sem música de terceiros.",
         "cover": "Capa",
         "coverButton": "Enviar imagem 16:10",
@@ -955,6 +989,205 @@
       "save": "Salvar alterações",
       "saving": "Salvando…",
       "saved": "Alterações salvas"
+    }
+  },
+  "admin": {
+    "meta": {
+      "queue": "Análise de produtos"
+    },
+    "shell": {
+      "area": "Equipe",
+      "backToStore": "Voltar à loja"
+    },
+    "queue": {
+      "eyebrow": "Equipe",
+      "title": "Análise de produtos",
+      "subtitle": "O mais antigo primeiro. Abra cada envio e confira o material antes de decidir.",
+      "count": "{count, plural, =0 {Nenhum envio} one {# envio esperando} other {# envios esperando}}",
+      "emptyTitle": "Nada esperando análise",
+      "emptyText": "Quando um vendedor enviar um produto ou uma edição, ele aparece aqui.",
+      "newProduct": "Produto novo",
+      "edit": "Edição · versão {version}",
+      "submitted": "Enviado em {date}, {time}",
+      "by": "por {seller}",
+      "open": "Analisar"
+    },
+    "review": {
+      "back": "Fila de análise",
+      "eyebrowNew": "Produto novo · versão {version}",
+      "eyebrowEdit": "Edição de produto publicado",
+      "replaces": "A versão {version} substitui a versão {live}, que continua no ar até a aprovação.",
+      "seller": "Vendedor",
+      "founder": "Fundador",
+      "submitted": "Enviado em {date}, {time}",
+      "sections": {
+        "page": "Página do produto",
+        "classification": "Classificação",
+        "price": "Preço e compatibilidade",
+        "media": "Prévia e mídia",
+        "deliverables": "Arquivos de entrega"
+      },
+      "fields": {
+        "title": "Título",
+        "shortDescription": "Descrição curta",
+        "about": "Sobre o pack",
+        "includes": "O que inclui",
+        "changelog": "O que mudou nesta versão",
+        "kinds": "Tipo",
+        "styles": "Estilos",
+        "capturedAmp": "Amp capturado",
+        "captureKind": "Tipo de captura",
+        "price": "Preço",
+        "compatibility": "Compatibilidade",
+        "inspiredBy": "Inspirado em",
+        "cover": "Capa",
+        "previewAudio": "Prévia em áudio",
+        "youtube": "Vídeo no YouTube"
+      },
+      "empty": "Não informado",
+      "free": "Grátis",
+      "noPrice": "Sem preço",
+      "coverAlt": "Capa enviada para {title}",
+      "noCover": "Sem capa",
+      "noPreview": "Sem prévia em áudio",
+      "noFileUrl": "Arquivo enviado, mas o armazenamento público não está configurado neste ambiente.",
+      "noDeliverables": "Nenhum arquivo de entrega.",
+      "download": "Baixar",
+      "downloadLabel": "Baixar {name}"
+    },
+    "decision": {
+      "title": "Decisão",
+      "text": "Aprovar coloca esta versão no ar. Rejeitar devolve ao vendedor com o motivo.",
+      "approve": "Aprovar e publicar",
+      "reject": "Rejeitar",
+      "reasonLabel": "Motivo da rejeição",
+      "reasonHelp": "O vendedor vai ler este texto. Diga o que precisa mudar.",
+      "reasonCount": "{count}/{max}",
+      "sendReject": "Enviar rejeição",
+      "cancel": "Cancelar",
+      "approved": "Produto aprovado e publicado.",
+      "rejected": "Rejeição enviada ao vendedor."
+    },
+    "result": {
+      "APPROVED": "Aprovada",
+      "REJECTED": "Rejeitada",
+      "DRAFT": "Rascunho",
+      "by": "por {name} em {date}, {time}",
+      "reason": "Motivo enviado ao vendedor"
+    },
+    "devices": {
+      "KEMPER": "Kemper",
+      "LINE6_HELIX": "Line 6 Helix",
+      "QUAD_CORTEX": "Quad Cortex",
+      "TONEX": "Tonex",
+      "NEURAL_DSP_PLUGIN": "Plugin Neural DSP",
+      "FRACTAL": "Fractal",
+      "BOSS": "Boss",
+      "HEADRUSH": "HeadRush",
+      "UNIVERSAL_IR": "IR universal",
+      "OTHER": "Outro"
+    }
+  },
+  "checkout": {
+    "meta": "Finalizar compra",
+    "title": "Finalizar compra",
+    "summary": "Resumo do pedido",
+    "bySeller": "por {seller}",
+    "total": "Total",
+    "pay": "Ir para o pagamento",
+    "redirecting": "Abrindo o pagamento…",
+    "secure": "O pagamento é feito na página segura da Stripe. A Amplifica não vê os dados do seu cartão.",
+    "guarantee": "Reembolso em até {days} dias.",
+    "backToStore": "Voltar para a loja",
+    "unavailable": "O pagamento ainda não está disponível neste ambiente.",
+    "missing": "Escolha um produto na loja para comprar.",
+    "success": {
+      "meta": "Compra",
+      "paidTitle": "Pagamento confirmado",
+      "paidBody": "Obrigado pela compra! Seu acesso foi registrado.",
+      "pendingTitle": "Confirmando o pagamento",
+      "pendingBody": "Estamos esperando a confirmação da Stripe. Leva alguns segundos e esta página atualiza sozinha.",
+      "failedTitle": "O pagamento não foi concluído",
+      "failedBody": "Nenhum valor foi cobrado e nenhum acesso foi liberado. Você pode tentar de novo.",
+      "notFoundTitle": "Pedido não encontrado",
+      "notFoundBody": "Não achamos um pedido seu para este pagamento.",
+      "itemsLabel": "Itens do pedido",
+      "continue": "Continuar explorando"
+    }
+  },
+  "catalogPage": {
+    "meta": "Explorar presets, IRs e captures — Amplifica",
+    "title": "Catálogo",
+    "titleType": {
+      "preset": "Presets",
+      "ir": "IRs",
+      "capture": "Captures"
+    },
+    "titleFor": "{what} para {device}",
+    "device": {
+      "all": "Todas as pedaleiras",
+      "selected": "Pedaleira: {name}",
+      "title": "Qual é a sua pedaleira?",
+      "help": "Mostramos só os produtos que funcionam nela.",
+      "close": "Fechar",
+      "group": "Pedaleiras"
+    },
+    "type": {
+      "label": "Tipo",
+      "all": "Todos os tipos",
+      "preset": "Preset",
+      "ir": "IR",
+      "capture": "Capture"
+    },
+    "style": {
+      "label": "Estilo",
+      "all": "Todos os estilos"
+    },
+    "price": {
+      "label": "Preço",
+      "all": "Qualquer preço",
+      "free": "Grátis",
+      "u30": "Até R$ 30",
+      "u60": "Até R$ 60"
+    },
+    "sort": {
+      "label": "Ordenar",
+      "recent": "Mais recentes",
+      "low": "Menor preço",
+      "high": "Maior preço"
+    },
+    "menuValue": "{label}: {value}",
+    "filtersLabel": "Filtros",
+    "clear": "Limpar filtros",
+    "resultCount": "{count, plural, =0 {Nenhum produto} one {# produto} other {# produtos}}",
+    "productsHeading": "Produtos",
+    "empty": {
+      "title": "Nenhum produto para {filters}",
+      "anyFilters": "esses filtros",
+      "text": "Tire um dos filtros ou escolha outra pedaleira. Novos produtos entram toda semana."
+    },
+    "storeEmpty": {
+      "title": "Os primeiros timbres estão chegando",
+      "text": "Ainda não há produtos publicados. Se você cria presets, IRs ou captures, publique o seu e apareça aqui primeiro.",
+      "action": "Quero vender"
+    },
+    "card": {
+      "by": "por {seller}",
+      "free": "Grátis",
+      "open": "{title}, {price}, por {seller}",
+      "addToCart": "Adicionar {title} ao carrinho",
+      "removeFromCart": "Remover {title} do carrinho",
+      "addHint": "Adicionar ao carrinho",
+      "inCartHint": "No carrinho"
+    },
+    "pagination": {
+      "label": "Paginação",
+      "showing": "Mostrando {from}–{to} de {total}",
+      "previous": "Página anterior",
+      "next": "Próxima página",
+      "nextShort": "Próxima",
+      "page": "Ir para a página {page}",
+      "current": "Página {page}, atual"
     }
   }
 }

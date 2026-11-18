@@ -23,7 +23,14 @@ const OPTIONS = [
 // Claro / escuro / sistema. O ícone do botão troca por CSS (classe `dark` no
 // <html>, posta pelo next-themes antes da pintura), então não há flash nem
 // diferença entre servidor e cliente.
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({
+  className,
+  labelled = false,
+}: {
+  className?: string
+  // Cabeçalho da loja: a partir de lg, o nome ("Tema") aparece sob o ícone.
+  labelled?: boolean
+}) {
   const t = useTranslations('theme')
   const { theme, setTheme } = useTheme()
 
@@ -34,11 +41,14 @@ export function ThemeToggle({ className }: { className?: string }) {
         className={cn(
           buttonVariants({ variant: 'ghost', size: 'icon-lg' }),
           'relative',
+          labelled &&
+            'lg:h-14 lg:min-w-16 lg:flex-col lg:gap-1 lg:px-2 lg:text-xs lg:font-medium',
           className,
         )}
       >
         <SunIcon aria-hidden className="size-5 dark:hidden" />
         <MoonIcon aria-hidden className="hidden size-5 dark:block" />
+        {labelled && <span className="hidden lg:inline">{t('label')}</span>}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-44">
         <DropdownMenuGroup>
