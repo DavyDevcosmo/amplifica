@@ -6,9 +6,9 @@ import { type NextRequest, NextResponse } from 'next/server'
 // verdade (o cookie pode estar expirado/inválido). O guard que importa é o
 // `requireUser()`/`requireRole()` do src/lib/auth.ts, chamado nos layouts.
 const PROTECTED_PREFIXES = [
-  '/cart',
   '/checkout',
   '/account',
+  '/purchases',
   '/becomeSeller',
   '/seller',
   '/admin',
@@ -43,9 +43,9 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/cart/:path*',
     '/checkout/:path*',
     '/account/:path*',
+    '/purchases',
     '/becomeSeller',
     '/seller/:path*',
     '/admin/:path*',

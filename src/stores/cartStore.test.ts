@@ -5,7 +5,7 @@ const PLEXI: CartItem = { id: 'p1', slug: 'plexi', title: 'Plexi 68', priceCents
 const DJENT: CartItem = { id: 'p2', slug: 'djent', title: 'Djent', priceCents: 4990 }
 
 beforeEach(() => {
-  useCartStore.setState({ items: [] })
+  useCartStore.setState({ items: [], ownerId: null })
 })
 
 describe('cartStore', () => {
@@ -33,5 +33,36 @@ describe('cartStore', () => {
 
     useCartStore.getState().clear()
     expect(useCartStore.getState().items).toEqual([])
+  })
+
+  describe('syncOwner', () => {
+    test('itens de visitante passam para quem entra', () => {
+      useCartStore.getState().toggle(PLEXI)
+      useCartStore.getState().syncOwner('u1')
+      expect(useCartStore.getState().items).toEqual([PLEXI])
+      expect(useCartStore.getState().ownerId).toBe('u1')
+    })
+
+    test('trocar de conta descarta o carrinho da anterior', () => {
+      useCartStore.getState().syncOwner('u1')
+      useCartStore.getState().toggle(PLEXI)
+      useCartStore.getState().syncOwner('u2')
+      expect(useCartStore.getState().items).toEqual([])
+      expect(useCartStore.getState().ownerId).toBe('u2')
+    })
+
+    test('sair da conta descarta o carrinho', () => {
+      useCartStore.getState().syncOwner('u1')
+      useCartStore.getState().toggle(PLEXI)
+      useCartStore.getState().syncOwner(null)
+      expect(useCartStore.getState().items).toEqual([])
+    })
+
+    test('a mesma conta mantém o carrinho', () => {
+      useCartStore.getState().syncOwner('u1')
+      useCartStore.getState().toggle(PLEXI)
+      useCartStore.getState().syncOwner('u1')
+      expect(useCartStore.getState().items).toEqual([PLEXI])
+    })
   })
 })
