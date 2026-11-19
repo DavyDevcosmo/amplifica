@@ -36,7 +36,9 @@
     "cartCount": "Carrinho, {count, plural, =0 {vazio} one {# item} other {# itens}}",
     "searchLabel": "Buscar presets, IRs e vendedores",
     "searchPlaceholder": "Buscar presets, IRs, amplificadores e vendedores",
-    "searchSubmit": "Pesquisar"
+    "searchSubmit": "Pesquisar",
+    "myPurchases": "Minhas compras",
+    "producerPanel": "Painel do produtor"
   },
   "theme": {
     "label": "Tema",
@@ -234,7 +236,9 @@
       "PRESET": "Preset",
       "IR": "IR",
       "CAPTURE": "Capture"
-    }
+    },
+    "by": "por {seller}",
+    "byPrefix": "por"
   },
   "home": {
     "hero": {
@@ -258,16 +262,9 @@
       "secureText": "Processado pela Stripe"
     },
     "catalog": {
-      "eyebrow": "Qual é a sua pedaleira?",
-      "filterLabel": "Filtrar presets por pedaleira",
-      "all": "Todas",
       "title": "Explore os presets",
-      "titleFor": "Presets para {brand}",
       "subtitle": "Ouça a prévia direto no card.",
-      "seeAll": "Ver todos",
-      "emptyTitle": "Nada para {brand} ainda",
-      "emptyText": "Ainda não há presets para essa pedaleira. Veja os IRs, que funcionam em qualquer modelador.",
-      "emptyAction": "Ver todas as pedaleiras",
+      "seeAll": "Ver mais",
       "noneTitle": "Ainda não há produtos publicados",
       "noneText": "Os primeiros presets, IRs e captures aparecem aqui assim que os vendedores publicarem e forem aprovados.",
       "noneAction": "Quero vender"
@@ -299,14 +296,26 @@
       "title": "Avaliações",
       "note": "Só quem comprou o pack pode avaliar.",
       "count": "{count, plural, one {# avaliação} other {# avaliações}}",
-      "summary": "{count, plural, one {# avaliação de comprador} other {# avaliações de compradores}}",
+      "summary": "{count, plural, one {# avaliação} other {# avaliações}}",
       "distribution": "Distribuição das notas",
       "starsLabel": "{rating} de 5 estrelas",
       "starRow": "{stars} ★",
-      "verified": "Compra verificada",
       "seeAll": "Ver as {count} avaliações",
       "empty": "Este pack é novo na loja. Ouça a prévia e, se comprar, conte como ele soou no seu equipamento.",
-      "emptyTitle": "Ainda sem avaliações"
+      "emptyTitle": "Ainda sem avaliações",
+      "form": {
+        "title": "Avalie este pack",
+        "rating": "Sua nota",
+        "star": "{count, plural, one {# estrela} other {# estrelas}}",
+        "text": "Conte como ele soou no seu equipamento",
+        "placeholder": "Qual pedaleira você usou, como ficou o timbre, o que mais gostou…",
+        "submit": "Enviar",
+        "saved": "Avaliação enviada.",
+        "signIn": "Entre na sua conta",
+        "signedOut": "para avaliar este pack se você já comprou.",
+        "notBuyer": "Só quem comprou este pack pode avaliar."
+      },
+      "reviewedOn": "Avaliado em {date}"
     },
     "buy": {
       "label": "Comprar",
@@ -926,7 +935,6 @@
         "eyebrow": "Como aparece na loja",
         "kindPlaceholder": "Tipo",
         "titlePlaceholder": "Nome do produto",
-        "descriptionPlaceholder": "A descrição curta aparece aqui.",
         "free": "Grátis",
         "buy": "Comprar",
         "download": "Baixar"
@@ -988,7 +996,17 @@
       },
       "save": "Salvar alterações",
       "saving": "Salvando…",
-      "saved": "Alterações salvas"
+      "saved": "Alterações salvas",
+      "cover": {
+        "label": "Capa do perfil",
+        "add": "Adicionar capa",
+        "change": "Trocar capa",
+        "uploading": "Enviando…",
+        "hint": "Aparece no topo da sua página na loja. Use uma imagem larga (1600 × 500 px ou maior), PNG, JPG ou WEBP de até 5 MB.",
+        "updated": "Capa atualizada.",
+        "uploadFailed": "Não deu para enviar a imagem. Tente de novo.",
+        "invalid": "Use uma imagem PNG, JPG ou WEBP de até 5 MB."
+      }
     }
   },
   "admin": {
@@ -1084,6 +1102,10 @@
       "FRACTAL": "Fractal",
       "BOSS": "Boss",
       "HEADRUSH": "HeadRush",
+      "ZOOM": "Zoom",
+      "NUX": "NUX",
+      "MOOER": "Mooer",
+      "VALETON": "Valeton",
       "UNIVERSAL_IR": "IR universal",
       "OTHER": "Outro"
     }
@@ -1189,5 +1211,65 @@
       "page": "Ir para a página {page}",
       "current": "Página {page}, atual"
     }
+  },
+  "producersPage": {
+    "meta": "Produtores — Amplifica",
+    "title": "Todos os produtores",
+    "list": "Produtores",
+    "count": "{count, plural, one {# produto} other {# produtos}}",
+    "empty": {
+      "title": "Ainda não há produtores na loja",
+      "text": "Os produtores aparecem aqui assim que publicam o primeiro produto.",
+      "action": "Vire produtor"
+    }
+  },
+  "producerProfile": {
+    "meta": "{name} — Amplifica",
+    "back": "Todos os produtores",
+    "since": "No Amplifica desde {year}",
+    "founder": "Produtor fundador",
+    "products": "Produtos de {name}",
+    "empty": "Este produtor ainda não tem produtos no ar.",
+    "social": "Redes de {name}",
+    "devices": "Pedaleiras: {devices}"
+  },
+  "purchases": {
+    "meta": "Minhas compras — Amplifica",
+    "title": "Minhas compras",
+    "subtitle": "Tudo o que você já comprou no Amplifica.",
+    "emptyTitle": "Você ainda não comprou nada",
+    "emptyBody": "Quando você comprar um preset, IR ou capture, ele aparece aqui.",
+    "emptyCta": "Explorar o catálogo",
+    "orderDate": "Compra de {date}",
+    "orderTotal": "Total: {total}",
+    "bySeller": "por {name}",
+    "free": "Grátis",
+    "refunded": "Reembolsado",
+    "type": {
+      "PRESET": "Preset",
+      "IR": "IR",
+      "CAPTURE": "Capture",
+      "MIDI_PATCH": "Patch MIDI",
+      "BUNDLE": "Pacote",
+      "OTHER": "Outro"
+    },
+    "download": "Baixar",
+    "downloadLabel": "Baixar {name}"
+  },
+  "cartPage": {
+    "meta": "Carrinho — Amplifica",
+    "title": "Carrinho",
+    "emptyTitle": "Seu carrinho está vazio",
+    "emptyBody": "Guarde presets, IRs e captures aqui para comprar depois.",
+    "emptyCta": "Explorar o catálogo",
+    "free": "Grátis",
+    "remove": "Remover {title} do carrinho",
+    "summary": "Total do carrinho",
+    "total": "Total",
+    "checkout": "Finalizar compra",
+    "note": "O preço e a disponibilidade são conferidos ao finalizar.",
+    "back": "Voltar",
+    "continue": "Continuar comprando",
+    "items": "{count, plural, one {# item} other {# itens}}"
   }
 }

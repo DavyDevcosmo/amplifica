@@ -36,7 +36,9 @@
     "cartCount": "Cart, {count, plural, =0 {empty} one {# item} other {# items}}",
     "searchLabel": "Search presets, IRs and sellers",
     "searchPlaceholder": "Search presets, IRs, amps and sellers",
-    "searchSubmit": "Search"
+    "searchSubmit": "Search",
+    "myPurchases": "My purchases",
+    "producerPanel": "Producer dashboard"
   },
   "theme": {
     "label": "Theme",
@@ -234,7 +236,9 @@
       "PRESET": "Preset",
       "IR": "IR",
       "CAPTURE": "Capture"
-    }
+    },
+    "by": "by {seller}",
+    "byPrefix": "by"
   },
   "home": {
     "hero": {
@@ -258,16 +262,9 @@
       "secureText": "Processed by Stripe"
     },
     "catalog": {
-      "eyebrow": "Which pedalboard do you play?",
-      "filterLabel": "Filter presets by pedalboard",
-      "all": "All",
       "title": "Explore presets",
-      "titleFor": "Presets for {brand}",
       "subtitle": "Listen to the preview right on the card.",
-      "seeAll": "See all",
-      "emptyTitle": "Nothing for {brand} yet",
-      "emptyText": "No presets for this pedalboard yet. Check the IRs, which work on any modeler.",
-      "emptyAction": "Show all pedalboards",
+      "seeAll": "See more",
       "noneTitle": "No products published yet",
       "noneText": "The first presets, IRs and captures will show up here as soon as sellers publish and get approved.",
       "noneAction": "I want to sell"
@@ -297,16 +294,28 @@
     },
     "reviews": {
       "title": "Reviews",
-      "note": "Only buyers can review this pack.",
+      "note": "Only people who bought the pack can review it.",
       "count": "{count, plural, one {# review} other {# reviews}}",
-      "summary": "{count, plural, one {# buyer review} other {# buyer reviews}}",
+      "summary": "{count, plural, one {# review} other {# reviews}}",
       "distribution": "Rating distribution",
       "starsLabel": "{rating} out of 5 stars",
       "starRow": "{stars} ★",
-      "verified": "Verified purchase",
       "seeAll": "See all {count} reviews",
-      "empty": "This pack is new in the store. Listen to the preview and, if you buy it, tell others how it sounded on your rig.",
-      "emptyTitle": "No reviews yet"
+      "empty": "This pack is new in the store. Listen to the preview and, if you buy it, tell us how it sounded on your gear.",
+      "emptyTitle": "No reviews yet",
+      "form": {
+        "title": "Rate this pack",
+        "rating": "Your rating",
+        "star": "{count, plural, one {# star} other {# stars}}",
+        "text": "Tell us how it sounded on your gear",
+        "placeholder": "Which unit you used, how the tone turned out, what you liked most…",
+        "submit": "Send",
+        "saved": "Review sent.",
+        "signIn": "Sign in",
+        "signedOut": "to review this pack if you bought it.",
+        "notBuyer": "Only people who bought this pack can review it."
+      },
+      "reviewedOn": "Reviewed on {date}"
     },
     "buy": {
       "label": "Buy",
@@ -926,7 +935,6 @@
         "eyebrow": "How it looks in the store",
         "kindPlaceholder": "Type",
         "titlePlaceholder": "Product name",
-        "descriptionPlaceholder": "The short description shows here.",
         "free": "Free",
         "buy": "Buy",
         "download": "Download"
@@ -988,7 +996,17 @@
       },
       "save": "Save changes",
       "saving": "Saving…",
-      "saved": "Changes saved"
+      "saved": "Changes saved",
+      "cover": {
+        "label": "Profile cover",
+        "add": "Add cover",
+        "change": "Change cover",
+        "uploading": "Uploading…",
+        "hint": "Shows at the top of your store page. Use a wide image (1600 × 500 px or larger), PNG, JPG or WEBP up to 5 MB.",
+        "updated": "Cover updated.",
+        "uploadFailed": "Could not upload the image. Try again.",
+        "invalid": "Use a PNG, JPG or WEBP image up to 5 MB."
+      }
     }
   },
   "admin": {
@@ -1084,6 +1102,10 @@
       "FRACTAL": "Fractal",
       "BOSS": "Boss",
       "HEADRUSH": "HeadRush",
+      "ZOOM": "Zoom",
+      "NUX": "NUX",
+      "MOOER": "Mooer",
+      "VALETON": "Valeton",
       "UNIVERSAL_IR": "Universal IR",
       "OTHER": "Other"
     }
@@ -1189,5 +1211,65 @@
       "page": "Go to page {page}",
       "current": "Page {page}, current"
     }
+  },
+  "producersPage": {
+    "meta": "Producers — Amplifica",
+    "title": "All producers",
+    "list": "Producers",
+    "count": "{count, plural, one {# product} other {# products}}",
+    "empty": {
+      "title": "No producers in the store yet",
+      "text": "Producers show up here as soon as they publish their first product.",
+      "action": "Become a producer"
+    }
+  },
+  "producerProfile": {
+    "meta": "{name} — Amplifica",
+    "back": "All producers",
+    "since": "On Amplifica since {year}",
+    "founder": "Founding producer",
+    "products": "Products by {name}",
+    "empty": "This producer has no live products yet.",
+    "social": "{name} on social media",
+    "devices": "Pedalboards: {devices}"
+  },
+  "purchases": {
+    "meta": "My purchases — Amplifica",
+    "title": "My purchases",
+    "subtitle": "Everything you've bought on Amplifica.",
+    "emptyTitle": "You haven't bought anything yet",
+    "emptyBody": "When you buy a preset, IR or capture, it shows up here.",
+    "emptyCta": "Browse the catalog",
+    "orderDate": "Purchase on {date}",
+    "orderTotal": "Total: {total}",
+    "bySeller": "by {name}",
+    "free": "Free",
+    "refunded": "Refunded",
+    "type": {
+      "PRESET": "Preset",
+      "IR": "IR",
+      "CAPTURE": "Capture",
+      "MIDI_PATCH": "MIDI patch",
+      "BUNDLE": "Bundle",
+      "OTHER": "Other"
+    },
+    "download": "Download",
+    "downloadLabel": "Download {name}"
+  },
+  "cartPage": {
+    "meta": "Cart — Amplifica",
+    "title": "Cart",
+    "emptyTitle": "Your cart is empty",
+    "emptyBody": "Save presets, IRs and captures here to buy later.",
+    "emptyCta": "Browse the catalog",
+    "free": "Free",
+    "remove": "Remove {title} from cart",
+    "summary": "Cart total",
+    "total": "Total",
+    "checkout": "Checkout",
+    "note": "Price and availability are checked at checkout.",
+    "back": "Back",
+    "continue": "Continue shopping",
+    "items": "{count, plural, one {# item} other {# items}}"
   }
 }

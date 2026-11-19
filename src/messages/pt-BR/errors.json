@@ -66,5 +66,14 @@
     "ALREADY_OWNED": "Você já tem este produto.",
     "FREE": "Este produto é grátis e não passa pelo pagamento.",
     "SELLER_UNAVAILABLE": "Este produto não está disponível para compra no momento."
-  }
+  },
+  "reviewRatingRequired": "Escolha uma nota de 1 a 5 estrelas.",
+  "reviewTextTooShort": "Escreva a avaliação com pelo menos 10 caracteres.",
+  "reviewTextTooLong": "A avaliação pode ter até 1000 caracteres.",
+  "productReview": {
+    "NOT_FOUND": "Não encontramos este produto.",
+    "NOT_BUYER": "Só quem comprou este pack pode avaliar."
+  },
+  "coverTooLarge": "Imagem maior que o limite de 5 MB",
+  "coverInvalidType": "Use uma imagem PNG, JPG ou WEBP."
 }

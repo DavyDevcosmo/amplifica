@@ -66,5 +66,14 @@
     "ALREADY_OWNED": "You already have this product.",
     "FREE": "This product is free and doesn't go through payment.",
     "SELLER_UNAVAILABLE": "This product is not available for purchase right now."
-  }
+  },
+  "reviewRatingRequired": "Pick a rating from 1 to 5 stars.",
+  "reviewTextTooShort": "Write the review with at least 10 characters.",
+  "reviewTextTooLong": "The review can have up to 1000 characters.",
+  "productReview": {
+    "NOT_FOUND": "We could not find this product.",
+    "NOT_BUYER": "Only people who bought this pack can review it."
+  },
+  "coverTooLarge": "Image is larger than the 5 MB limit",
+  "coverInvalidType": "Use a PNG, JPG or WEBP image."
 }
