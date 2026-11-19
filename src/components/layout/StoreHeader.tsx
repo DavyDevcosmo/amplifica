@@ -1,6 +1,7 @@
 import { UserIcon } from 'lucide-react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
+import { CartOwnerSync } from '@/components/cart/CartOwnerSync'
 import { HeaderCart } from '@/components/layout/HeaderCart'
 import { HeaderPreferences } from '@/components/layout/HeaderPreferences'
 import { HeaderSearch } from '@/components/layout/HeaderSearch'
@@ -10,6 +11,7 @@ import { StoreNav } from '@/components/layout/StoreNav'
 import { buttonVariants } from '@/components/ui/button'
 import { getSession } from '@/lib/auth'
 import { cn } from '@/lib/utils'
+import { getCurrentSeller } from '@/server/queries/sellerQueries'
 
 // Cabeçalho da loja, compartilhado pelas áreas pública e do cliente. Claro,
 // sem fio nem borda embaixo: quem separa o cabeçalho do conteúdo é o espaço.
@@ -22,9 +24,11 @@ export async function StoreHeader() {
   const session = await getSession()
   const t = await getTranslations('nav')
   const signedIn = Boolean(session)
+  const isSeller = signedIn && Boolean(await getCurrentSeller())
 
   return (
     <header className="bg-card text-foreground">
+      <CartOwnerSync userId={session?.user.id ?? null} />
       <div className="mx-auto flex max-w-340 flex-wrap items-center gap-x-3 gap-y-3 px-4 pt-4 pb-3 lg:gap-x-10 lg:px-8 lg:pt-5 lg:pb-4">
         <Link
           href="/"
@@ -51,12 +55,16 @@ export async function StoreHeader() {
             <UserIcon aria-hidden className="size-5.5" />
             {signedIn ? t('account') : t('signIn')}
           </Link>
-          <MobileNavMenu signedIn={signedIn} className="lg:hidden" />
+          <MobileNavMenu
+            signedIn={signedIn}
+            isSeller={isSeller}
+            className="lg:hidden"
+          />
         </div>
       </div>
 
       <div className="mx-auto hidden max-w-340 justify-center px-8 pt-3 pb-2 lg:flex">
-        <StoreNav />
+        <StoreNav isSeller={isSeller} />
       </div>
     </header>
   )

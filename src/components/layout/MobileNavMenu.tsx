@@ -12,17 +12,19 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
-import { STORE_NAV } from './navItems'
+import { storeNavItems } from './navItems'
 
 // Menu do cabeçalho em telas sem espaço para a navegação (abaixo de lg).
 // O botão é um círculo de 44px: branco sobre noite (`onDark`) ou azul
 // sobre o painel branco do cabeçalho flutuante.
 export function MobileNavMenu({
   signedIn = false,
+  isSeller = false,
   onDark = false,
   className,
 }: {
   signedIn?: boolean
+  isSeller?: boolean
   onDark?: boolean
   className?: string
 }) {
@@ -42,7 +44,7 @@ export function MobileNavMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
         <DropdownMenuGroup>
-          {STORE_NAV.map((item) => (
+          {storeNavItems(isSeller).map((item) => (
             <DropdownMenuItem
               key={item.href}
               render={<Link href={item.href} />}

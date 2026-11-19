@@ -3,18 +3,24 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { STORE_NAV } from '@/components/layout/navItems'
+import { storeNavItems } from '@/components/layout/navItems'
 import { cn } from '@/lib/utils'
 
 // Links principais, centralizados na segunda linha do cabeçalho. A página
 // atual vai em negrito, com um traço azul embaixo (aria-current).
-export function StoreNav({ className }: { className?: string }) {
+export function StoreNav({
+  className,
+  isSeller = false,
+}: {
+  className?: string
+  isSeller?: boolean
+}) {
   const t = useTranslations('nav')
   const pathname = usePathname()
 
   return (
     <nav aria-label={t('main')} className={cn('flex items-center gap-8', className)}>
-      {STORE_NAV.map((item) => {
+      {storeNavItems(isSeller).map((item) => {
         const current = pathname === item.href || pathname.startsWith(`${item.href}/`)
         return (
           <Link
