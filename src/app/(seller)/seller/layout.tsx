@@ -18,7 +18,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
   )
 
   return (
-    <div className="flex min-h-dvh flex-col bg-creme lg:flex-row">
+    <div className="flex min-h-dvh flex-col bg-aluminio lg:flex-row">
       <SellerSidebar
         className="hidden lg:flex"
         name={seller.displayName}

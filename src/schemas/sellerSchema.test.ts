@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import {
   becomeSellerSchema,
+  confirmSellerCoverSchema,
   PROFILE_DEVICES,
+  SELLER_COVER_MAX_BYTES,
+  sellerCoverUploadSchema,
   sellerProfileSchema,
 } from './sellerSchema'
 
@@ -111,4 +114,66 @@ describe('sellerProfileSchema', () => {
     const city = sellerProfileSchema.safeParse({ ...base, city: 'x'.repeat(61) })
     expect(city.error?.issues[0]?.message).toBe('cityTooLong')
   })
+})
+
+describe('sellerCoverUploadSchema', () => {
+  test('limite é 5 MB', () => {
+    expect(SELLER_COVER_MAX_BYTES).toBe(5 * 1024 * 1024)
+  })
+
+  test.each(['image/png', 'image/jpeg', 'image/webp'])('aceita %s', (contentType) => {
+    expect(sellerCoverUploadSchema.safeParse({ contentType, size: 1000 }).success).toBe(
+      true,
+    )
+  })
+
+  test.each(['image/gif', 'image/svg+xml', 'application/pdf', ''])(
+    'recusa o tipo %j',
+    (contentType) => {
+      expect(
+        sellerCoverUploadSchema.safeParse({ contentType, size: 1000 }).success,
+      ).toBe(false)
+    },
+  )
+
+  test('aceita exatamente o limite e recusa 1 byte acima com coverTooLarge', () => {
+    expect(
+      sellerCoverUploadSchema.safeParse({
+        contentType: 'image/png',
+        size: SELLER_COVER_MAX_BYTES,
+      }).success,
+    ).toBe(true)
+    const big = sellerCoverUploadSchema.safeParse({
+      contentType: 'image/png',
+      size: SELLER_COVER_MAX_BYTES + 1,
+    })
+    expect(big.success).toBe(false)
+    expect(big.error?.issues[0]?.message).toBe('coverTooLarge')
+  })
+
+  test.each([0, -1, 1.5])('recusa tamanho %d', (size) => {
+    expect(
+      sellerCoverUploadSchema.safeParse({ contentType: 'image/png', size }).success,
+    ).toBe(false)
+  })
+})
+
+describe('confirmSellerCoverSchema', () => {
+  test('exige chave não vazia de até 512 caracteres', () => {
+    const parse = (key?: string) => confirmSellerCoverSchema.safeParse({ key }).success
+    expect(parse('seller-covers/s1/a.png')).toBe(true)
+    expect(parse('')).toBe(false)
+    expect(parse('x'.repeat(512))).toBe(true)
+    expect(parse('x'.repeat(513))).toBe(false)
+    expect(parse(undefined)).toBe(false)
+  })
+})
+
+test('tipo de imagem não aceito na capa usa a mensagem coverInvalidType', () => {
+  const result = sellerCoverUploadSchema.safeParse({
+    contentType: 'image/gif',
+    size: 10,
+  })
+  expect(result.success).toBe(false)
+  expect(result.error?.issues[0]?.message).toBe('coverInvalidType')
 })

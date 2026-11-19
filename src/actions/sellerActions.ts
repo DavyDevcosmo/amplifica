@@ -9,10 +9,18 @@ import { invalidInputFailure, sessionExpiredFailure } from '@/lib/authErrors'
 import {
   type BecomeSellerInput,
   becomeSellerSchema,
+  type ConfirmSellerCoverInput,
+  confirmSellerCoverSchema,
+  type SellerCoverUploadInput,
   type SellerProfileInput,
+  sellerCoverUploadSchema,
   sellerProfileSchema,
 } from '@/schemas/sellerSchema'
 import { getCurrentSeller } from '@/server/queries/sellerQueries'
+import {
+  confirmSellerCover,
+  createSellerCoverUpload,
+} from '@/server/services/sellerCoverService'
 import { becomeSeller, updateSellerProfile } from '@/server/services/sellerService'
 
 export async function becomeSellerAction(
@@ -61,4 +69,55 @@ export async function updateSellerProfileAction(
   // o nome aparece na barra lateral (layout) e a prévia/vitrine usam o perfil
   revalidatePath('/seller', 'layout')
   return ok(null)
+}
+
+export async function requestSellerCoverUploadAction(
+  input: SellerCoverUploadInput,
+): Promise<ActionResult<{ uploadUrl: string; key: string }>> {
+  const parsed = sellerCoverUploadSchema.safeParse(input)
+  if (!parsed.success) {
+    return invalidInputFailure(parsed.error.issues[0]?.message)
+  }
+
+  const context = await getCurrentSeller()
+  if (!context) return sessionExpiredFailure()
+  const t = await getTranslations('errors')
+  if (context.seller.status === 'SUSPENDED') return fail(t('actionFailed'))
+
+  try {
+    const upload = await createSellerCoverUpload(
+      context.seller.id,
+      parsed.data.contentType,
+      parsed.data.size,
+    )
+    return ok(upload)
+  } catch (error) {
+    console.error('[seller]', error)
+    return fail(t('actionFailed'))
+  }
+}
+
+export async function confirmSellerCoverAction(
+  input: ConfirmSellerCoverInput,
+): Promise<ActionResult<{ coverUrl: string }>> {
+  const parsed = confirmSellerCoverSchema.safeParse(input)
+  if (!parsed.success) {
+    return invalidInputFailure(parsed.error.issues[0]?.message)
+  }
+
+  const context = await getCurrentSeller()
+  if (!context) return sessionExpiredFailure()
+  const t = await getTranslations('errors')
+  if (context.seller.status === 'SUSPENDED') return fail(t('actionFailed'))
+
+  let coverUrl: string
+  try {
+    coverUrl = await confirmSellerCover(context.seller.id, parsed.data.key)
+  } catch (error) {
+    console.error('[seller]', error)
+    return fail(t('actionFailed'))
+  }
+
+  revalidatePath(`/stores/${context.seller.slug}`)
+  return ok({ coverUrl })
 }

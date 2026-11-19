@@ -25,6 +25,7 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { PROFILE_DEVICES, sellerProfileSchema } from '@/schemas/sellerSchema'
+import { CoverUpload } from './CoverUpload'
 import { CreatorPreview } from './CreatorPreview'
 
 export type SellerProfileFormValues = {
@@ -38,6 +39,7 @@ export type SellerProfileFormValues = {
   spotifyUrl: string
   isFounder: boolean
   imageUrl: string | null
+  coverUrl: string | null
 }
 
 const SOCIAL_FIELDS = [
@@ -141,6 +143,8 @@ export function SellerProfileForm({ initial }: { initial: SellerProfileFormValue
           <h2 id={`${id}-identity`} className={H2}>
             {t('identity.title')}
           </h2>
+
+          <CoverUpload initialUrl={values.coverUrl} />
 
           <AvatarUpload
             variant="pencil"

@@ -30,6 +30,7 @@ function profile(
     spotifyUrl: '',
     isFounder: true,
     imageUrl: null,
+    coverUrl: null,
     ...overrides,
   }
 }
@@ -126,5 +127,19 @@ describe('SellerProfileForm', () => {
       await screen.findByText('Não foi possível completar a ação.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  test('mostra a área de capa: "Adicionar capa" sem capa, "Trocar capa" com capa', () => {
+    const { unmount } = renderWithIntl(<SellerProfileForm initial={profile()} />)
+    expect(screen.getByText('Capa do perfil')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Adicionar capa' })).toBeInTheDocument()
+    unmount()
+
+    renderWithIntl(
+      <SellerProfileForm
+        initial={profile({ coverUrl: 'https://cdn.test/capa.webp' })}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Trocar capa' })).toBeInTheDocument()
   })
 })

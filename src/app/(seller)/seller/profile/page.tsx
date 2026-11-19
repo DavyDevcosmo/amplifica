@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { SellerProfileForm } from '@/components/seller/profile/SellerProfileForm'
 import { SellerPageHeader } from '@/components/seller/shell/SellerPageHeader'
+import { r2Enabled } from '@/lib/env'
+import { publicUrlFor } from '@/lib/r2'
 import { requireSeller } from '@/server/queries/sellerQueries'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,6 +35,7 @@ export default async function SellerProfilePage() {
           spotifyUrl: seller.spotifyUrl ?? '',
           isFounder: seller.isFounder,
           imageUrl: user.image ?? null,
+          coverUrl: r2Enabled && seller.coverKey ? publicUrlFor(seller.coverKey) : null,
         }}
       />
     </div>

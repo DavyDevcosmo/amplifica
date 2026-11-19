@@ -72,3 +72,17 @@ export const sellerProfileSchema = z.object({
 })
 export type SellerProfileInput = z.input<typeof sellerProfileSchema>
 export type SellerProfileData = z.output<typeof sellerProfileSchema>
+
+// Capa do perfil público: imagem larga no bucket público do R2.
+export const SELLER_COVER_MAX_BYTES = 5 * 1024 * 1024 // 5 MB
+
+export const sellerCoverUploadSchema = z.object({
+  contentType: z.enum(['image/png', 'image/jpeg', 'image/webp'], 'coverInvalidType'),
+  size: z.number().int().positive().max(SELLER_COVER_MAX_BYTES, 'coverTooLarge'),
+})
+export type SellerCoverUploadInput = z.infer<typeof sellerCoverUploadSchema>
+
+export const confirmSellerCoverSchema = z.object({
+  key: z.string().min(1).max(512),
+})
+export type ConfirmSellerCoverInput = z.infer<typeof confirmSellerCoverSchema>
