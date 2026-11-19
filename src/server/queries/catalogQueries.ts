@@ -32,6 +32,12 @@ const LABEL_OF = new Map<string, string>(
   CATALOG_DEVICES.map((entry) => [entry.device, entry.label]),
 )
 
+const KIND_OF: Record<CatalogType, CatalogCardData['kind']> = {
+  preset: 'PRESET',
+  ir: 'IR',
+  capture: 'CAPTURE',
+}
+
 export type CatalogPageData = {
   items: CatalogCardData[]
   total: number
@@ -62,6 +68,9 @@ function toCard(row: CatalogRow): CatalogCardData {
     device: labelled[0] ?? '',
     moreDevices: Math.max(0, labelled.length - 1),
     seller: row.seller,
+    sellerSlug: row.sellerSlug,
+    kind: KIND_OF[row.types[0] ?? 'preset'],
+    founder: row.founder,
     coverUrl: row.coverUrl,
   }
 }
@@ -81,7 +90,7 @@ export async function getCatalogPage(
       productType: true,
       kinds: true,
       compatibility: true,
-      seller: { select: { displayName: true } },
+      seller: { select: { displayName: true, isFounder: true, slug: true } },
       liveRevision: { select: { styles: true, files: coverFile } },
     },
   })
@@ -97,6 +106,8 @@ export async function getCatalogPage(
       devices: product.compatibility,
       styles: product.liveRevision?.styles ?? [],
       seller: product.seller.displayName,
+      sellerSlug: product.seller.slug,
+      founder: product.seller.isFounder,
       search: normalizeSearch(
         `${product.title} ${product.shortDescription} ${product.seller.displayName}`,
       ),

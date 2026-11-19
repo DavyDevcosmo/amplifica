@@ -32,6 +32,10 @@ const DEVICES: Record<Device, { device: string; brand: string }> = {
   FRACTAL: { device: 'FRACTAL', brand: 'FRACTAL' },
   BOSS: { device: 'BOSS', brand: 'BOSS' },
   HEADRUSH: { device: 'HEADRUSH', brand: '' },
+  ZOOM: { device: 'ZOOM', brand: '' },
+  NUX: { device: 'NUX', brand: '' },
+  MOOER: { device: 'MOOER', brand: '' },
+  VALETON: { device: 'VALETON', brand: '' },
   UNIVERSAL_IR: { device: 'UNIVERSAL IR', brand: '' },
   OTHER: { device: '', brand: '' },
 }
@@ -42,7 +46,7 @@ export const coverFile = {
   take: 1,
 } as const satisfies Prisma.ProductRevision$filesArgs
 
-const cardSelect = {
+export const cardSelect = {
   slug: true,
   title: true,
   shortDescription: true,
@@ -51,7 +55,7 @@ const cardSelect = {
   productType: true,
   kinds: true,
   compatibility: true,
-  seller: { select: { isFounder: true } },
+  seller: { select: { isFounder: true, displayName: true, slug: true } },
   liveRevision: { select: { files: coverFile } },
 } satisfies Prisma.ProductSelect
 
@@ -68,7 +72,7 @@ function coverUrlOf(row: Pick<CardRow, 'liveRevision'>): string | undefined {
   return r2Enabled && key ? publicUrlFor(key) : undefined
 }
 
-function toCard(row: CardRow): ProductCardData {
+export function toCard(row: CardRow): ProductCardData {
   const { device, brand } = DEVICES[row.compatibility[0] ?? 'OTHER']
   return {
     slug: row.slug,
@@ -79,6 +83,8 @@ function toCard(row: CardRow): ProductCardData {
     description: row.shortDescription || row.description,
     priceCents: row.priceCents,
     founder: row.seller.isFounder,
+    sellerName: row.seller.displayName,
+    sellerSlug: row.seller.slug,
     coverUrl: coverUrlOf(row),
   }
 }
@@ -115,7 +121,7 @@ export async function getRelatedPublishedProducts(
 
 type SocialLink = ProductSeller['social'][number]
 
-function socialLinks(seller: {
+export function socialLinks(seller: {
   instagram: string | null
   youtube: string | null
   tiktok: string | null
@@ -151,6 +157,14 @@ function extensionsOf(fileNames: string[]): string {
   return [...extensions].join(' · ')
 }
 
+// "Davy Cosmo Silva" -> "Davy S.": o sobrenome inteiro não vai para a loja.
+function publicName(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  const first = words[0] ?? ''
+  const last = words.length > 1 ? words.at(-1) : undefined
+  return last ? `${first} ${last[0]?.toUpperCase()}.` : first
+}
+
 function videoOf(youtubeUrl: string | null | undefined) {
   const id = youtubeUrl ? youtubeVideoId(youtubeUrl) : null
   return id ? { id } : undefined
@@ -167,6 +181,18 @@ export async function getPublishedProductDetail(
     where: { ...LIVE_PRODUCT, slug },
     select: {
       ...cardSelect,
+      id: true,
+      reviews: {
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+        select: {
+          id: true,
+          rating: true,
+          text: true,
+          createdAt: true,
+          user: { select: { name: true } },
+        },
+      },
       liveRevision: {
         select: {
           includes: true,
@@ -202,14 +228,35 @@ export async function getPublishedProductDetail(
   })
   const { seller } = row
 
+  // Média e distribuição vêm de todas as notas; a lista mostra as 50 mais novas.
+  const grouped = await prisma.productReview.groupBy({
+    by: ['rating'],
+    where: { productId: row.id },
+    _count: { _all: true },
+  })
+  const distribution = [5, 4, 3, 2, 1].map(
+    (stars) => grouped.find((group) => group.rating === stars)?._count._all ?? 0,
+  )
+  const count = distribution.reduce((sum, amount) => sum + amount, 0)
+  const total = distribution.reduce(
+    (sum, amount, index) => sum + amount * (5 - index),
+    0,
+  )
+
   return {
     ...card,
     about: row.description
       .split(/\n{2,}/)
       .filter((paragraph) => paragraph.trim() !== ''),
     includes: row.liveRevision?.includes ?? [],
-    rating: { average: 0, count: 0, distribution: [0, 0, 0, 0, 0] },
-    reviews: [],
+    rating: { average: count ? total / count : 0, count, distribution },
+    reviews: row.reviews.map((review) => ({
+      id: review.id,
+      name: publicName(review.user.name),
+      rating: review.rating,
+      date: review.createdAt.toISOString(),
+      text: review.text,
+    })),
     video: videoOf(row.liveRevision?.youtubeUrl),
     seller: {
       name: seller.displayName,

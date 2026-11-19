@@ -35,7 +35,7 @@ function row(overrides: Record<string, unknown> = {}) {
     productType: 'PRESET',
     kinds: ['PRESET'],
     compatibility: ['LINE6_HELIX'],
-    seller: { displayName: 'Davi Timbres' },
+    seller: { displayName: 'Davi Timbres', isFounder: false, slug: 'davi-timbres' },
     liveRevision: { styles: ['Blues'], files: [{ r2Key: 'covers/a.webp' }] },
     ...overrides,
   }
@@ -71,9 +71,76 @@ describe('getCatalogPage', () => {
         device: 'Helix',
         moreDevices: 0,
         seller: 'Davi Timbres',
+        sellerSlug: 'davi-timbres',
+        kind: 'PRESET',
+        founder: false,
         coverUrl: 'https://cdn.test/covers/a.webp',
       },
     ])
+  })
+
+  test('lê o selo de fundador junto com o nome do vendedor', async () => {
+    findMany.mockResolvedValue([])
+    await getCatalogPage(BASE)
+
+    expect(findMany.mock.calls[0][0].select.seller).toEqual({
+      select: { displayName: true, isFounder: true, slug: true },
+    })
+  })
+
+  test('founder vem de seller.isFounder', async () => {
+    findMany.mockResolvedValue([
+      row({ id: 'a', seller: { displayName: 'Davi Timbres', isFounder: true } }),
+      row({ id: 'b', seller: { displayName: 'Ana Drive', isFounder: false } }),
+    ])
+    const { items } = await getCatalogPage(BASE)
+
+    expect(items.map(({ id, founder }) => ({ id, founder }))).toEqual([
+      { id: 'a', founder: true },
+      { id: 'b', founder: false },
+    ])
+  })
+
+  test.each([
+    { kinds: ['PRESET'], expected: 'PRESET' },
+    { kinds: ['IR'], expected: 'IR' },
+    { kinds: ['CAPTURE'], expected: 'CAPTURE' },
+  ])('kind do card: $kinds vira $expected', async ({ kinds, expected }) => {
+    findMany.mockResolvedValue([row({ kinds })])
+    const { items } = await getCatalogPage(BASE)
+
+    expect(items[0]?.kind).toBe(expected)
+  })
+
+  test('kind usa o primeiro tipo do produto', async () => {
+    findMany.mockResolvedValue([row({ kinds: ['IR', 'PRESET', 'CAPTURE'] })])
+    const { items } = await getCatalogPage(BASE)
+
+    expect(items[0]?.kind).toBe('IR')
+  })
+
+  test('kind ignora tipo sem filtro e pega o próximo reconhecido', async () => {
+    findMany.mockResolvedValue([row({ kinds: ['MIDI_PATCH', 'CAPTURE'] })])
+    const { items } = await getCatalogPage(BASE)
+
+    expect(items[0]?.kind).toBe('CAPTURE')
+  })
+
+  test('sem kinds, kind vem de productType', async () => {
+    findMany.mockResolvedValue([row({ kinds: [], productType: 'IR' })])
+    const { items } = await getCatalogPage(BASE)
+
+    expect(items[0]?.kind).toBe('IR')
+  })
+
+  test('tipo sem filtro (MIDI, bundle) cai em PRESET por padrão', async () => {
+    findMany.mockResolvedValue([
+      row({ id: 'a', kinds: ['MIDI_PATCH'] }),
+      row({ id: 'b', kinds: [], productType: 'MIDI_PATCH' }),
+    ])
+    const { items } = await getCatalogPage(BASE)
+
+    expect(items.map((item) => item.kind)).toEqual(['PRESET', 'PRESET'])
   })
 
   test('várias pedaleiras: mostra a primeira e conta as outras', async () => {

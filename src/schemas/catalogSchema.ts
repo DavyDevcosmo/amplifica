@@ -18,6 +18,10 @@ export const CATALOG_DEVICES = [
   { slug: 'fractal', device: 'FRACTAL', label: 'Fractal' },
   { slug: 'boss', device: 'BOSS', label: 'Boss' },
   { slug: 'headrush', device: 'HEADRUSH', label: 'HeadRush' },
+  { slug: 'zoom', device: 'ZOOM', label: 'Zoom' },
+  { slug: 'nux', device: 'NUX', label: 'NUX' },
+  { slug: 'mooer', device: 'MOOER', label: 'Mooer' },
+  { slug: 'valeton', device: 'VALETON', label: 'Valeton' },
   { slug: 'neural-dsp', device: 'NEURAL_DSP_PLUGIN', label: 'Neural DSP' },
   { slug: 'ir-universal', device: 'UNIVERSAL_IR', label: 'IR universal' },
 ] as const satisfies ReadonlyArray<{ slug: string; device: Device; label: string }>

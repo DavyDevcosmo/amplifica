@@ -2,6 +2,7 @@ import { SearchIcon } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SUN_SHADOW } from '@/lib/sunShadow'
 import { cn } from '@/lib/utils'
 
 // Busca do cabeçalho: um GET simples para o catálogo (/products?q=...). Sem
@@ -22,7 +23,10 @@ export async function HeaderSearch({ className }: { className?: string }) {
           maxLength={80}
           autoComplete="off"
           placeholder={t('searchPlaceholder')}
-          className="h-14 rounded-2xl pr-20 pl-6 text-base shadow-xs md:h-14 md:text-base"
+          className={cn(
+            'h-14 rounded-2xl pr-20 pl-6 text-base md:h-14 md:text-base',
+            SUN_SHADOW,
+          )}
         />
         <Button
           type="submit"

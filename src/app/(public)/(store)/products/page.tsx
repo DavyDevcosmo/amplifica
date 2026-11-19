@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import { CatalogCard } from '@/components/catalog/CatalogCard'
 import { CatalogPagination } from '@/components/catalog/CatalogPagination'
 import { CatalogToolbar } from '@/components/catalog/CatalogToolbar'
+import { PageHeading } from '@/components/layout/PageHeading'
+import { ProductCard } from '@/components/product/ProductCard'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import {
@@ -22,7 +23,7 @@ type SearchParams = Record<string, string | string[] | undefined>
 
 // Catálogo: todos os produtos publicados, com os filtros na URL (pedaleira,
 // tipo, estilo, preço, ordem, busca e página). Compartilhar o link compartilha
-// o filtro. O fundo desce do branco do cabeçalho para o creme da página, sem
+// o filtro. O fundo desce do branco do cabeçalho para o alumínio da página, sem
 // linha: o espaço é que marca onde o cabeçalho acaba e os produtos começam.
 export default async function ProductsPage({
   searchParams,
@@ -37,20 +38,21 @@ export default async function ProductsPage({
 
   const device = CATALOG_DEVICES.find((entry) => entry.slug === filters.device)
   const what = filters.type ? t(`titleType.${filters.type}`) : t('title')
+  const titled = Boolean(filters.type || device)
   const heading = device ? t('titleFor', { what, device: device.label }) : what
 
   return (
     <div className="bg-background bg-[linear-gradient(180deg,var(--card)_0,var(--card)_6rem,var(--background)_26rem)] bg-no-repeat">
-      <div className="mx-auto max-w-340 px-4 pt-12 pb-24 lg:px-8 lg:pt-16">
-        <h1 className="font-display text-[1.75rem] leading-[1.1] lg:text-[2.75rem]">
-          {heading}
-        </h1>
+      <div className="mx-auto max-w-340 px-4 pt-6 pb-24 lg:px-8 lg:pt-6">
+        {/* Sem tipo nem pedaleira escolhidos, o nome "Catálogo" fica só para
+            leitores de tela; com filtro, o título diz o que está sendo mostrado. */}
+        <PageHeading className={titled ? undefined : 'sr-only'}>{heading}</PageHeading>
 
         {data.storeEmpty ? (
           <StoreEmpty />
         ) : (
           <>
-            <div className="mt-8">
+            <div className={titled ? 'mt-8' : undefined}>
               <CatalogToolbar filters={filters} facets={data.facets} />
             </div>
 
@@ -66,7 +68,24 @@ export default async function ProductsPage({
                 <ul className="mt-10 grid grid-cols-[repeat(auto-fill,minmax(13.75rem,1fr))] gap-x-5 gap-y-7">
                   {data.items.map((product) => (
                     <li key={product.id}>
-                      <CatalogCard product={product} />
+                      <ProductCard
+                        product={{
+                          slug: product.slug,
+                          title: product.title,
+                          priceCents: product.priceCents,
+                          device:
+                            product.moreDevices > 0
+                              ? `${product.device} +${product.moreDevices}`
+                              : product.device,
+                          brand: '',
+                          kind: product.kind,
+                          description: '',
+                          founder: product.founder,
+                          sellerName: product.seller,
+                          sellerSlug: product.sellerSlug,
+                          coverUrl: product.coverUrl,
+                        }}
+                      />
                     </li>
                   ))}
                 </ul>

@@ -8,5 +8,8 @@ export type CatalogCardData = {
   device: string // '' quando a pedaleira não tem nome de exibição
   moreDevices: number // quantas outras pedaleiras além de `device`
   seller: string
+  sellerSlug: string // página do produtor: /stores/<slug>
+  kind: 'PRESET' | 'IR' | 'CAPTURE' // primeiro tipo do produto
+  founder?: boolean // produtor do Programa Fundador
   coverUrl?: string
 }

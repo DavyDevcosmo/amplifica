@@ -19,6 +19,7 @@ function row(id: string, overrides: Partial<CatalogRow> = {}): CatalogRow {
     devices: ['LINE6_HELIX'],
     styles: ['Blues'],
     seller: 'Davi Timbres',
+    sellerSlug: 'davi-timbres',
     search: normalizeSearch(`${title} Davi Timbres`),
     ...overrides,
   }

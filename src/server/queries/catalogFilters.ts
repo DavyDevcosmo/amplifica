@@ -25,6 +25,8 @@ export type CatalogRow = {
   devices: Device[]
   styles: string[]
   seller: string
+  sellerSlug: string
+  founder?: boolean // produtor do Programa Fundador
   // título + resumo + vendedor, já sem acento e em minúsculas (busca).
   search: string
   coverUrl?: string

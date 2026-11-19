@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { SUN_SHADOW } from '@/lib/sunShadow'
 import { cn } from '@/lib/utils'
 import {
   CATALOG_DEVICES,
@@ -28,9 +29,11 @@ import type { CatalogFacets } from '@/server/queries/catalogFilters'
 const ALL = 'all'
 
 const pill =
-  'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60'
-const pillIdle = 'border-foreground/80 bg-card text-foreground hover:bg-muted'
-const pillActive = 'border-azul bg-azul/10 text-azul-forte dark:text-azul-claro'
+  'inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60'
+// Sem borda: o fundo azul bem suave e a seta azul dizem que é clicável.
+const pillIdle = 'bg-azul/[0.08] text-foreground hover:bg-azul/[0.16]'
+const pillActive =
+  'bg-azul/[0.16] text-azul-forte hover:bg-azul/[0.22] dark:text-azul-claro'
 
 type Option = { value: string; label: string; count?: number }
 
@@ -78,12 +81,18 @@ function FilterMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn(pill, active ? pillActive : pillIdle)}>
+      <DropdownMenuTrigger
+        className={cn(pill, SUN_SHADOW, active ? pillActive : pillIdle)}
+      >
         {prefix ? (
           <span className="font-medium text-muted-foreground">{prefix}</span>
         ) : null}
         <span>{active || prefix ? (current?.label ?? label) : label}</span>
-        <ChevronDownIcon aria-hidden className="size-3.5" strokeWidth={2.25} />
+        <ChevronDownIcon
+          aria-hidden
+          className="size-3.5 text-azul dark:text-azul-claro"
+          strokeWidth={2.5}
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="w-auto min-w-60">
         <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
