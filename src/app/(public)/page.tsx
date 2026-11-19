@@ -3,7 +3,6 @@ import { SellerBand } from '@/components/home/SellerBand'
 import { TrustStrip } from '@/components/home/TrustStrip'
 import { StoreHeader } from '@/components/layout/StoreHeader'
 import { CatalogSection } from '@/components/product/CatalogSection'
-import { PEDALBOARD_BRANDS } from '@/components/product/productTypes'
 import { getPublishedProducts } from '@/server/queries/storefrontQueries'
 
 export default async function Home() {
@@ -15,7 +14,7 @@ export default async function Home() {
       <main className="flex-1">
         <HomeHero />
         <TrustStrip />
-        <CatalogSection products={products} brands={PEDALBOARD_BRANDS} />
+        <CatalogSection products={products} />
         <SellerBand />
       </main>
     </>

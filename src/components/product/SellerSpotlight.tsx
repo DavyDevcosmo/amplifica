@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { SOCIAL_NETWORKS } from '@/components/layout/SocialIcons'
 import { FounderSeal } from '@/components/product/FounderSeal'
-import type { ProductSeller } from '@/components/product/sampleProducts'
+import type { ProductSeller } from '@/components/product/productTypes'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -43,7 +43,12 @@ export async function SellerSpotlight({
             id="vendedor-titulo"
             className="font-display text-[1.375rem] leading-none lg:text-[1.8125rem]"
           >
-            {seller.name}
+            <Link
+              href={`/stores/${seller.slug}`}
+              className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-celeste focus-visible:ring-offset-2 focus-visible:ring-offset-marinho"
+            >
+              {seller.name}
+            </Link>
           </h2>
           <p className="text-[0.8125rem] leading-[1.125rem] font-semibold tracking-[0.12em] text-areia uppercase">
             {t('meta', {

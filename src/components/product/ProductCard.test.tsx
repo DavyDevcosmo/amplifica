@@ -1,8 +1,7 @@
 import { screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 import { ProductCard } from '@/components/product/ProductCard'
-import type { ProductCardData } from '@/components/product/sampleProducts'
+import type { ProductCardData } from '@/components/product/productTypes'
 import { renderWithIntl } from '@/test/renderWithIntl'
 
 const PAID: ProductCardData = {
@@ -15,53 +14,167 @@ const PAID: ProductCardData = {
   priceCents: 6792,
   compareAtCents: 7990,
   founder: true,
+  sellerName: 'Davi Timbres',
+}
+
+const FREE: ProductCardData = {
+  ...PAID,
+  priceCents: 0,
+  compareAtCents: undefined,
+  founder: false,
 }
 
 // O Intl põe um espaço especial (não separável) entre "R$" e o valor.
 const brl = (value: string) => new RegExp(`^R\\$\\s${value}$`)
 
 describe('ProductCard', () => {
+  test('o título é o link (sem aria-label) para a página do produto', () => {
+    renderWithIntl(<ProductCard product={PAID} />)
+
+    const link = screen.getByRole('link', { name: 'Plexi 68 — Helix' })
+    expect(link).toHaveAttribute('href', '/products/plexi-68-helix')
+    expect(link).not.toHaveAttribute('aria-label')
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Plexi 68 — Helix' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+  })
+
   test('mostra preço, preço riscado, desconto e selo de fundador', () => {
     renderWithIntl(<ProductCard product={PAID} />)
 
     expect(screen.getByText(brl('67,92'))).toBeInTheDocument()
-    expect(screen.getByText(brl('79,90'))).toBeInTheDocument()
+    const compareAt = screen.getByText(brl('79,90'))
+    expect(compareAt.tagName).toBe('S')
     expect(screen.getByText('-15%')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Vendedor fundador' })).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: 'Comprar Plexi 68 — Helix' }),
-    ).toHaveAttribute('href', '/products/plexi-68-helix')
   })
 
-  test('produto grátis vira "Baixar"', () => {
-    renderWithIntl(
-      <ProductCard
-        product={{ ...PAID, priceCents: 0, compareAtCents: undefined, founder: false }}
-      />,
-    )
+  test('sem desconto não mostra preço riscado nem percentual', () => {
+    renderWithIntl(<ProductCard product={{ ...PAID, compareAtCents: undefined }} />)
 
-    expect(screen.getByText('Grátis')).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: 'Baixar Plexi 68 — Helix' }),
-    ).toBeInTheDocument()
+    expect(screen.getByText(brl('67,92'))).toBeInTheDocument()
+    expect(screen.queryByText(brl('79,90'))).not.toBeInTheDocument()
+    expect(screen.queryByText(/^-\d+%$/)).not.toBeInTheDocument()
+  })
+
+  test('preço "de" menor ou igual ao preço não conta como desconto', () => {
+    renderWithIntl(<ProductCard product={{ ...PAID, compareAtCents: 6792 }} />)
+
+    expect(screen.queryByText(/^-\d+%$/)).not.toBeInTheDocument()
+    expect(screen.getAllByText(brl('67,92'))).toHaveLength(1)
+  })
+
+  test('sem fundador não mostra o selo', () => {
+    renderWithIntl(<ProductCard product={{ ...PAID, founder: false }} />)
     expect(
       screen.queryByRole('img', { name: 'Vendedor fundador' }),
     ).not.toBeInTheDocument()
   })
 
-  test('o botão de prévia alterna entre ouvir e pausar', async () => {
-    const user = userEvent.setup()
+  test('pago mostra a pista "Comprar" escondida do leitor de tela', () => {
     renderWithIntl(<ProductCard product={PAID} />)
 
-    const play = screen.getByRole('button', {
-      name: 'Ouvir prévia de Plexi 68 — Helix',
-    })
-    expect(play).toHaveAttribute('aria-pressed', 'false')
+    const cta = screen.getByText('Comprar')
+    expect(cta).toHaveAttribute('aria-hidden')
+    expect(screen.queryByText('Baixar')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
 
-    await user.click(play)
+  test('grátis mostra "Grátis" e a pista "Baixar"', () => {
+    renderWithIntl(<ProductCard product={FREE} />)
 
+    expect(screen.getByText('Grátis')).toBeInTheDocument()
+    expect(screen.getByText('Baixar')).toHaveAttribute('aria-hidden')
+    expect(screen.queryByText('Comprar')).not.toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Pausar prévia de Plexi 68 — Helix' }),
-    ).toHaveAttribute('aria-pressed', 'true')
+      screen.queryByRole('img', { name: 'Vendedor fundador' }),
+    ).not.toBeInTheDocument()
+  })
+
+  test('mostra a pedaleira quando existe', () => {
+    renderWithIntl(<ProductCard product={PAID} />)
+    expect(screen.getByText('LINE 6 HELIX')).toBeInTheDocument()
+  })
+
+  test.each([
+    ['PRESET', 'Preset'],
+    ['IR', 'IR'],
+    ['CAPTURE', 'Capture'],
+  ] as const)('sem pedaleira mostra o tipo traduzido (%s -> %s)', (kind, label) => {
+    renderWithIntl(<ProductCard product={{ ...PAID, device: '', brand: '', kind }} />)
+    expect(screen.getByText(label)).toBeInTheDocument()
+  })
+
+  test('mostra "por {produtor}" quando há sellerName; sem, não mostra a linha', () => {
+    const withSeller = renderWithIntl(<ProductCard product={PAID} />)
+    expect(screen.getByText('por Davi Timbres')).toBeInTheDocument()
+    withSeller.unmount()
+
+    renderWithIntl(<ProductCard product={{ ...PAID, sellerName: undefined }} />)
+    expect(screen.queryByText(/^por /)).not.toBeInTheDocument()
+  })
+
+  test('nome do produtor leva à página dele, acima do link do card', () => {
+    renderWithIntl(<ProductCard product={{ ...PAID, sellerSlug: 'davi-timbres' }} />)
+
+    const link = screen.getByRole('link', { name: 'Davi Timbres' })
+    expect(link).toHaveAttribute('href', '/stores/davi-timbres')
+    expect(link).toHaveClass('relative', 'z-10')
+    expect(link.parentElement).toHaveTextContent('por Davi Timbres')
+    expect(screen.getByRole('link', { name: 'Plexi 68 — Helix' })).toHaveAttribute(
+      'href',
+      '/products/plexi-68-helix',
+    )
+  })
+
+  test('hover e foco do card valem só para o link do produto, não para o do produtor', () => {
+    const { container } = renderWithIntl(
+      <ProductCard product={{ ...PAID, sellerSlug: 'davi-timbres' }} />,
+    )
+
+    const card = container.querySelector('article')
+    expect(card).toHaveClass('has-[h3_a:focus-visible]:ring-2')
+    expect(card).not.toHaveClass('has-[a:focus-visible]:ring-2')
+
+    const title = screen.getByRole('link', { name: 'Plexi 68 — Helix' })
+    expect(title).toHaveClass('hover:underline')
+    expect(title).not.toHaveClass('group-hover/card:underline')
+
+    expect(screen.getByText('Comprar')).toHaveClass(
+      'group-has-[h3_a:hover]/card:bg-accent',
+    )
+  })
+
+  test('sem slug, o produtor aparece só como texto', () => {
+    renderWithIntl(<ProductCard product={PAID} />)
+
+    expect(screen.queryByRole('link', { name: 'Davi Timbres' })).not.toBeInTheDocument()
+    expect(screen.getByText('por Davi Timbres')).toBeInTheDocument()
+  })
+
+  test('não tem mais prévia, rótulo em caixa alta nem descrição', () => {
+    renderWithIntl(<ProductCard product={PAID} />)
+
+    expect(screen.queryByRole('button', { name: /prévia/i })).not.toBeInTheDocument()
+    expect(screen.queryByText(/·/)).not.toBeInTheDocument()
+    expect(
+      screen.queryByText('Plexi com a cadeia completa de palco.'),
+    ).not.toBeInTheDocument()
+  })
+
+  test('com coverUrl usa a capa; sem, desenha a forma de onda', () => {
+    const withCover = renderWithIntl(
+      <ProductCard product={{ ...PAID, coverUrl: 'https://cdn.test/capa.webp' }} />,
+    )
+    // A capa tem alt="" (decorativa) e não aparece por role.
+    expect(withCover.container.querySelector('img[alt=""]')).toHaveAttribute(
+      'src',
+      'https://cdn.test/capa.webp',
+    )
+    withCover.unmount()
+
+    const withoutCover = renderWithIntl(<ProductCard product={PAID} />)
+    expect(withoutCover.container.querySelector('img[alt=""]')).toBeNull()
   })
 })

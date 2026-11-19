@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import type { ProductCardData } from '@/components/product/sampleProducts'
+import type { ProductCardData } from '@/components/product/productTypes'
 import { EarningsSimulator } from '@/components/seller/EarningsSimulator'
 import { SellFaq } from '@/components/seller/SellFaq'
 import {

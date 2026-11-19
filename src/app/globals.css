@@ -59,6 +59,7 @@
   --color-taupe: var(--taupe);
   --color-areia: var(--areia);
   --color-creme: var(--creme);
+  --color-aluminio: var(--aluminio);
   --color-preto: var(--preto);
   --color-azul: var(--azul);
   --color-azul-forte: var(--azul-forte);
@@ -167,7 +168,9 @@
   /* Texto secundário escuro sobre branco (painel de compra): 8,4:1. */
   --tinta: #3b4f68;
 
-  --background: light-dark(var(--creme), var(--preto));
+  /* Fundo claro: alumínio (antes o creme). Cards seguem brancos por cima. */
+  --aluminio: #e8ebee;
+  --background: light-dark(var(--aluminio), var(--preto));
   --foreground: light-dark(var(--preto), #ffffff);
   --card: light-dark(#ffffff, var(--marinho));
   --card-foreground: light-dark(var(--preto), #ffffff);
@@ -180,8 +183,9 @@
   --secondary: light-dark(#ebe6e4, #172a43);
   --secondary-foreground: light-dark(var(--preto), #ffffff);
   --muted: light-dark(#ebe6e4, #172a43);
-  /* Texto secundário: ardósia sobre creme/branco (4,8:1); celeste sobre preto (7,4:1) e marinho (4,7:1). */
-  --muted-foreground: light-dark(var(--ardosia), var(--celeste));
+  /* Texto secundário: ardósia escurecida sobre alumínio (5,0:1) e branco; celeste sobre preto (7,4:1) e marinho (4,7:1).
+   * A ardósia pura (#516d8d) daria só 4,48:1 sobre o alumínio. */
+  --muted-foreground: light-dark(#4a6584, var(--celeste));
   --accent: light-dark(#e3e9f1, var(--marinho-claro));
   --accent-foreground: light-dark(var(--marinho), #ffffff);
   --destructive: light-dark(#c0351f, #ff7a66);

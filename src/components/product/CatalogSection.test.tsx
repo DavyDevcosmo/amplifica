@@ -1,8 +1,7 @@
 import { screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 import { CatalogSection } from '@/components/product/CatalogSection'
-import type { ProductCardData } from '@/components/product/sampleProducts'
+import type { ProductCardData } from '@/components/product/productTypes'
 import { renderWithIntl } from '@/test/renderWithIntl'
 
 const PRODUCTS: ProductCardData[] = [
@@ -26,51 +25,75 @@ const PRODUCTS: ProductCardData[] = [
   },
 ]
 
-function renderCatalog() {
-  return renderWithIntl(
-    <CatalogSection products={PRODUCTS} brands={['LINE 6', 'KEMPER', 'ZOOM']} />,
-  )
-}
-
 describe('CatalogSection', () => {
-  test('começa com todas as pedaleiras selecionadas', () => {
-    renderCatalog()
+  test('mostra o título "Explore os presets"', () => {
+    renderWithIntl(<CatalogSection products={PRODUCTS} />)
 
-    expect(screen.getByRole('button', { name: 'Todas' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
     expect(
       screen.getByRole('heading', { level: 2, name: 'Explore os presets' }),
     ).toBeInTheDocument()
-    expect(screen.getAllByRole('article')).toHaveLength(2)
   })
 
-  test('filtrar por pedaleira mostra só os produtos dela', async () => {
-    const user = userEvent.setup()
-    renderCatalog()
+  test('renderiza um card por produto', () => {
+    renderWithIntl(<CatalogSection products={PRODUCTS} />)
 
-    await user.click(screen.getByRole('button', { name: 'KEMPER' }))
-
-    expect(screen.getByRole('button', { name: 'KEMPER' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
+    expect(screen.getAllByRole('article')).toHaveLength(2)
+    expect(screen.getByRole('link', { name: 'Plexi 68' })).toHaveAttribute(
+      'href',
+      '/products/plexi',
     )
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Presets para KEMPER' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Clean americano' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Plexi 68' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Clean americano' })).toHaveAttribute(
+      'href',
+      '/products/clean',
+    )
   })
 
-  test('pedaleira sem produto mostra o estado vazio e volta pra todas', async () => {
-    const user = userEvent.setup()
-    renderCatalog()
+  test('oferece o link "Ver mais" para /products', () => {
+    renderWithIntl(<CatalogSection products={PRODUCTS} />)
 
-    await user.click(screen.getByRole('button', { name: 'ZOOM' }))
-    expect(screen.getByText('Nada para ZOOM ainda')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ver mais' })).toHaveAttribute(
+      'href',
+      '/products',
+    )
+  })
 
-    await user.click(screen.getByRole('button', { name: 'Ver todas as pedaleiras' }))
-    expect(screen.getAllByRole('article')).toHaveLength(2)
+  test('não mostra chips de pedaleira', () => {
+    renderWithIntl(<CatalogSection products={PRODUCTS} />)
+
+    expect(screen.queryByRole('button', { name: 'Todas' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'LINE 6' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'KEMPER' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Qual é a sua pedaleira?')).not.toBeInTheDocument()
+  })
+
+  describe('loja sem nenhum produto', () => {
+    function renderEmpty() {
+      return renderWithIntl(<CatalogSection products={[]} />)
+    }
+
+    test('mostra a mensagem de que ainda não há produtos', () => {
+      renderEmpty()
+
+      expect(
+        screen.getByRole('heading', { level: 2, name: 'Explore os presets' }),
+      ).toBeInTheDocument()
+      expect(screen.getByText('Ainda não há produtos publicados')).toBeInTheDocument()
+      expect(screen.queryByRole('article')).not.toBeInTheDocument()
+    })
+
+    test('oferece o link "Quero vender" para /sell', () => {
+      renderEmpty()
+
+      expect(screen.getByRole('link', { name: 'Quero vender' })).toHaveAttribute(
+        'href',
+        '/sell',
+      )
+    })
+
+    test('não mostra o "Ver mais"', () => {
+      renderEmpty()
+
+      expect(screen.queryByRole('link', { name: 'Ver mais' })).not.toBeInTheDocument()
+    })
   })
 })
