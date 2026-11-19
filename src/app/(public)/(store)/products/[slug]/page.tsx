@@ -12,7 +12,9 @@ import { SellerSpotlight } from '@/components/product/SellerSpotlight'
 import { YoutubeEmbed } from '@/components/product/YoutubeEmbed'
 import { SELLER_RULES } from '@/components/seller/sellerEarnings'
 import { buttonVariants } from '@/components/ui/button'
+import { getSession } from '@/lib/auth'
 import { cn, formatCurrency } from '@/lib/utils'
+import { getMyReviewState } from '@/server/queries/productReviewQueries'
 import {
   getPublishedProductDetail,
   getRelatedPublishedProducts,
@@ -35,7 +37,7 @@ const wrap = 'mx-auto max-w-340 px-4 lg:px-8'
 const h2Class = 'font-display text-[1.75rem] leading-[1.05] lg:text-4xl'
 
 // Página do produto (v4): topo e "Sobre o pack" numa faixa noite contínua,
-// com o painel de compra branco; avaliações e relacionados no creme; o
+// com o painel de compra branco; avaliações e relacionados no alumínio; o
 // vendedor no marinho.
 export default async function ProductPage({ params }: PageProps<'/products/[slug]'>) {
   const { slug } = await params
@@ -46,7 +48,11 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
   const tCard = await getTranslations('productCard')
   const locale = await getLocale()
   const discount = discountPercent(product)
-  const related = await getRelatedPublishedProducts(product)
+  const session = await getSession()
+  const [related, viewer] = await Promise.all([
+    getRelatedPublishedProducts(product),
+    getMyReviewState(product.slug, session?.user.id),
+  ])
   const free = product.priceCents === 0
   const kind = tCard(`kind.${product.kind}`)
 
@@ -78,7 +84,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
               </li>
               <li aria-hidden>/</li>
               <li>
-                <Link href="/#pedaleiras" className="rounded-sm hover:text-white">
+                <Link href="/products" className="rounded-sm hover:text-white">
                   {product.brand}
                 </Link>
               </li>
@@ -123,8 +129,8 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
                 <p className="text-base leading-[1.5625rem] text-tinta">
                   {product.description}
                 </p>
-                <a
-                  href="#vendedor"
+                <Link
+                  href={`/stores/${product.seller.slug}`}
                   className="inline-flex min-h-11 items-center gap-2 self-start rounded-sm text-sm text-marinho outline-none focus-visible:ring-2 focus-visible:ring-azul"
                 >
                   <span>
@@ -136,7 +142,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
                   {product.founder && (
                     <FounderSeal label={tCard('founder')} className="size-5" />
                   )}
-                </a>
+                </Link>
               </div>
 
               <BuyPanel
@@ -237,7 +243,12 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
         </div>
       </section>
 
-      <ProductReviews rating={product.rating} reviews={product.reviews} />
+      <ProductReviews
+        slug={product.slug}
+        rating={product.rating}
+        reviews={product.reviews}
+        viewer={viewer}
+      />
 
       <SellerSpotlight seller={product.seller} founder={Boolean(product.founder)} />
 

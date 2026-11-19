@@ -1,15 +1,24 @@
+import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { ProducerAvatar } from '@/components/producer/ProducerAvatar'
+import type { ProductDetail } from '@/components/product/productTypes'
+import { ReviewForm } from '@/components/product/ReviewForm'
 import { StarRating } from '@/components/product/StarRating'
-import type { ProductDetail } from '@/components/product/sampleProducts'
+import type { MyReviewState } from '@/server/queries/productReviewQueries'
 
 // Faixa de avaliações da página de produto: resumo (média + distribuição) e a
 // lista de quem comprou. Sem avaliações, um estado vazio honesto (marketplace
 // novo). O formulário de avaliação entra quando existir compra/Entitlement
 // pra checar quem pode avaliar.
 export async function ProductReviews({
+  slug,
   rating,
   reviews,
-}: Pick<ProductDetail, 'rating' | 'reviews'>) {
+  viewer,
+}: Pick<ProductDetail, 'rating' | 'reviews'> & {
+  slug: string
+  viewer: MyReviewState
+}) {
   const t = await getTranslations('product.reviews')
   const locale = await getLocale()
   const average = rating.average.toLocaleString(locale, {
@@ -36,6 +45,26 @@ export async function ProductReviews({
               {t('note')}
             </span>
           </div>
+
+          {viewer.state === 'canReview' ? (
+            <ReviewForm slug={slug} />
+          ) : (
+            <p className="text-[0.9375rem] leading-[1.4375rem] text-muted-foreground">
+              {viewer.state === 'signedOut' ? (
+                <>
+                  <Link
+                    href={`/login?callbackUrl=${encodeURIComponent(`/products/${slug}`)}`}
+                    className="rounded-sm font-semibold text-azul underline underline-offset-3 dark:text-azul-claro"
+                  >
+                    {t('form.signIn')}
+                  </Link>{' '}
+                  {t('form.signedOut')}
+                </>
+              ) : (
+                t('form.notBuyer')
+              )}
+            </p>
+          )}
 
           {rating.count === 0 ? (
             <div className="flex flex-col gap-1.5 rounded-card border border-dashed border-border bg-card p-6">
@@ -92,26 +121,31 @@ export async function ProductReviews({
                 {reviews.map((review) => (
                   <li
                     key={review.id}
-                    className="flex flex-col gap-2 border-t border-border py-5"
+                    className="flex flex-col gap-2.5 border-t border-border py-6"
                   >
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                      <strong className="text-[0.9375rem] leading-5">
+                    <div className="flex items-center gap-3">
+                      <ProducerAvatar
+                        name={review.name}
+                        className="size-9 [&_span]:text-sm"
+                      />
+                      <strong className="text-[0.9375rem] leading-5 font-medium">
                         {review.name}
                       </strong>
-                      <span
-                        role="img"
-                        aria-label={t('starsLabel', { rating: review.rating })}
-                      >
-                        <StarRating rating={review.rating} starClassName="size-3.5" />
-                      </span>
-                      <span className="rounded-full border border-azul/35 px-2 py-0.5 text-[0.6875rem] leading-4 font-semibold tracking-[0.08em] text-azul-forte uppercase dark:text-azul-claro">
-                        {t('verified')}
-                      </span>
-                      <span className="text-[0.8125rem] leading-[1.125rem] text-muted-foreground">
-                        {review.date} · {review.equipment}
-                      </span>
                     </div>
-                    <p className="max-w-[64ch] text-[0.9375rem] leading-6">
+                    <span
+                      role="img"
+                      aria-label={t('starsLabel', { rating: review.rating })}
+                    >
+                      <StarRating rating={review.rating} starClassName="size-5" />
+                    </span>
+                    <p className="text-[0.8125rem] leading-[1.125rem] text-muted-foreground">
+                      {t('reviewedOn', {
+                        date: new Date(review.date).toLocaleDateString(locale, {
+                          dateStyle: 'long',
+                        }),
+                      })}
+                    </p>
+                    <p className="max-w-[64ch] text-[0.9375rem] leading-6 whitespace-pre-line [overflow-wrap:anywhere]">
                       {review.text}
                     </p>
                   </li>
