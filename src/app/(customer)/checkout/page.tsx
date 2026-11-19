@@ -28,8 +28,11 @@ export default async function CheckoutPage({
     getLocale(),
     searchParams,
   ])
-  const slug = (Array.isArray(produto) ? produto[0] : produto)?.trim()
-  const preview = slug ? await getCheckoutPreview(user.id, [slug]) : null
+  const slugs = [produto ?? []]
+    .flat()
+    .map((slug) => slug.trim())
+    .filter(Boolean)
+  const preview = slugs.length > 0 ? await getCheckoutPreview(user.id, slugs) : null
 
   return (
     <div className="mx-auto w-full max-w-280 px-4 py-8 md:px-8 md:py-12">

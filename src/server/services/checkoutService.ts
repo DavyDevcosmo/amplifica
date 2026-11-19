@@ -214,7 +214,12 @@ export async function createCheckout(
         expires_at: Math.floor(now.getTime() / 1000) + SESSION_TTL_SECONDS,
         // O literal {CHECKOUT_SESSION_ID} é trocado pela Stripe: não passe por URL().
         success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}/checkout?produto=${encodeURIComponent(lines[0]?.slug ?? '')}`,
+        // Voltar na Stripe leva para onde a compra começou: o produto (compra
+        // direta) ou o carrinho (vários itens).
+        cancel_url:
+          lines.length === 1
+            ? `${origin}/products/${encodeURIComponent(lines[0]?.slug ?? '')}`
+            : `${origin}/cart`,
         integration_identifier: `amplifica-checkout-${randomLetters(8)}`,
       },
       { idempotencyKey: `checkout-${order.id}` },

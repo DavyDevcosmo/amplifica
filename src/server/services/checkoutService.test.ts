@@ -323,9 +323,7 @@ describe('createCheckout', () => {
     expect(params.success_url).toBe(
       'https://amplifica.test/checkout/success?session_id={CHECKOUT_SESSION_ID}',
     )
-    expect(params.cancel_url).toBe(
-      'https://amplifica.test/checkout?produto=timbre-limpo',
-    )
+    expect(params.cancel_url).toBe('https://amplifica.test/products/timbre-limpo')
   })
 
   test('a sessão expira em 30 minutos', async () => {
