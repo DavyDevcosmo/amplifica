@@ -27,6 +27,7 @@ model SellerProfile {
   displayName             String
   bio                     String?
   avatarKey               String?
+  coverKey                String? // capa do perfil público (bucket público do R2)
   city                    String?
   devices                 String[]
   instagram               String?

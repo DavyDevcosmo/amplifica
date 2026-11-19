@@ -33,6 +33,10 @@ enum Device {
   FRACTAL
   BOSS
   HEADRUSH
+  ZOOM
+  NUX
+  MOOER
+  VALETON
   UNIVERSAL_IR
   OTHER
 }
@@ -108,6 +112,7 @@ model Product {
   orderItems    OrderItem[]
   entitlements  Entitlement[]
   notifications Notification[]
+  reviews       ProductReview[]
 
   // Sem @@index([status]) separado: [status, publishedAt] já cobre buscas só
   // por status (leftmost prefix).
@@ -186,4 +191,22 @@ model BundleItem {
   @@id([bundleId, productId])
   @@index([productId])
   @@map("bundle_items")
+}
+
+// Avaliação de quem comprou: uma por (produto, usuário), 1 a 5 estrelas e um
+// texto curto. Só quem tem Entitlement ativo pode criar (regra no service).
+model ProductReview {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  text      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([productId, userId])
+  @@index([productId, createdAt])
+  @@map("product_reviews")
 }

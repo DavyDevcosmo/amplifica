@@ -33,6 +33,7 @@ model User {
   entitlements      Entitlement[]
   downloads         Download[]
   notifications     Notification[]
+  productReviews    ProductReview[]
   reviewedRevisions ProductRevision[] @relation("RevisionReviewer")
 
   @@unique([email])
