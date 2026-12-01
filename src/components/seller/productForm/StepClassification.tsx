@@ -4,12 +4,26 @@ import { useTranslations } from 'next-intl'
 import { useId } from 'react'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
-import { CAPTURE_KINDS, STYLE_OPTIONS } from '@/schemas/productSchema'
+import { CATALOG_DEVICES } from '@/schemas/catalogSchema'
+import {
+  CAPTURE_KINDS,
+  MAX_DEVICES,
+  PRODUCT_DEVICES,
+  STYLE_OPTIONS,
+} from '@/schemas/productSchema'
 import { CARD, chipClass, FIELD, H2, HELP, INPUT, LABEL, SUB } from './formStyles'
-import { MAX_STYLES, type WizardDraft } from './wizardSteps'
+import { type DeviceValue, MAX_STYLES, type WizardDraft } from './wizardSteps'
 
-// Etapa 2: estilos (até 3, com "Outro" livre) e, se o pack tem Capture,
-// os detalhes da captura.
+const DEVICE_LABELS = new Map<string, string>(
+  CATALOG_DEVICES.map((entry) => [entry.device, entry.label]),
+)
+
+function deviceLabel(device: DeviceValue, other: string) {
+  return DEVICE_LABELS.get(device) ?? other
+}
+
+// Etapa 2: pedaleira (obrigatória) e firmware, estilos (até 3, com "Outro"
+// livre) e, se o pack tem Capture, os detalhes da captura.
 export function StepClassification({
   draft,
   onChange,
@@ -22,6 +36,7 @@ export function StepClassification({
   const id = useId()
   const count = draft.styles.length + (draft.styleOtherOn ? 1 : 0)
   const full = count >= MAX_STYLES
+  const deviceFull = draft.compatibility.length >= MAX_DEVICES
 
   function toggleStyle(style: WizardDraft['styles'][number]) {
     onChange({
@@ -31,8 +46,68 @@ export function StepClassification({
     })
   }
 
+  function toggleDevice(device: DeviceValue) {
+    onChange({
+      compatibility: draft.compatibility.includes(device)
+        ? draft.compatibility.filter((value) => value !== device)
+        : [...draft.compatibility, device],
+    })
+  }
+
   return (
     <>
+      <section className={CARD} aria-labelledby={`${id}-device`}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 id={`${id}-device`} className={H2}>
+              {t('deviceTitle')}
+            </h2>
+            <p className={SUB}>{t('deviceText')}</p>
+          </div>
+          <span className="flex-none rounded-full bg-background px-2.5 py-1 text-xs font-bold text-ardosia tabular-nums">
+            {t('styleCount', { count: draft.compatibility.length, max: MAX_DEVICES })}
+          </span>
+        </div>
+        <fieldset
+          aria-labelledby={`${id}-device`}
+          className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0"
+        >
+          {PRODUCT_DEVICES.map((device) => {
+            const on = draft.compatibility.includes(device)
+            return (
+              <button
+                key={device}
+                type="button"
+                aria-pressed={on}
+                disabled={!on && deviceFull}
+                onClick={() => toggleDevice(device)}
+                className={chipClass(on)}
+              >
+                {deviceLabel(device, t('deviceOther'))}
+              </button>
+            )
+          })}
+        </fieldset>
+        <div className={FIELD}>
+          <label htmlFor={`${id}-firmware`} className={LABEL}>
+            {t('firmware')}{' '}
+            <span className="font-normal text-ardosia">{tf('optional')}</span>
+          </label>
+          <Input
+            id={`${id}-firmware`}
+            value={draft.firmware}
+            maxLength={40}
+            placeholder={t('firmwarePlaceholder')}
+            aria-describedby={`${id}-firmware-help`}
+            onChange={(event) => onChange({ firmware: event.target.value })}
+            className={INPUT}
+          />
+          <p id={`${id}-firmware-help`} className={HELP}>
+            {t('firmwareHelp')}
+          </p>
+        </div>
+      </section>
+
       <section className={CARD} aria-labelledby={`${id}-style`}>
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">

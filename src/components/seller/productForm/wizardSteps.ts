@@ -1,6 +1,7 @@
 import { SELLER_RULES, saleBreakdown } from '@/components/seller/sellerEarnings'
 import {
   type CAPTURE_KINDS,
+  type PRODUCT_DEVICES,
   type PRODUCT_KINDS,
   type ProductDraftInput,
   type STYLE_OPTIONS,
@@ -30,15 +31,16 @@ export function parseStep(value: string | string[] | undefined): WizardStep {
 
 /**
  * Etapa completa para o stepper: 1 é o básico do checklist (tipo, nome,
- * descrição), 4 é o preço (ou gratuito). As outras são opcionais.
+ * descrição), 2 é a pedaleira, 4 é o preço (ou gratuito). As outras são
+ * opcionais.
  */
 export function stepComplete(
   step: WizardStep,
   draft: ProductDraftInput,
   deliverableCount: number,
 ): boolean {
-  if (step === 2 || step === 3 || step === 5) return true
-  const id = step === 1 ? 'basics' : 'price'
+  if (step === 3 || step === 5) return true
+  const id = step === 1 ? 'basics' : step === 2 ? 'device' : 'price'
   return (
     submitChecklist(draft, deliverableCount).find((item) => item.id === id)?.ok ?? false
   )
@@ -47,6 +49,7 @@ export function stepComplete(
 type ProductKind = (typeof PRODUCT_KINDS)[number]
 type CaptureKind = (typeof CAPTURE_KINDS)[number]
 type Style = (typeof STYLE_OPTIONS)[number]
+export type DeviceValue = (typeof PRODUCT_DEVICES)[number]
 
 /**
  * Estado do formulário: tudo como string/array editável. "Outro" de estilo
@@ -62,6 +65,8 @@ export type WizardDraft = {
   styles: Style[]
   styleOtherOn: boolean
   styleOther: string
+  compatibility: DeviceValue[]
+  firmware: string
   capturedAmp: string
   captureKind: CaptureKind | null
   captureKindOther: string
@@ -82,6 +87,8 @@ export function toWizardDraft(input: ProductDraftInput | undefined): WizardDraft
     styles: draft.styles ?? [],
     styleOtherOn: Boolean(draft.styleOther),
     styleOther: draft.styleOther ?? '',
+    compatibility: [...new Set(draft.compatibility ?? [])],
+    firmware: draft.firmware ?? '',
     capturedAmp: draft.capturedAmp ?? '',
     captureKind: draft.captureKind ?? null,
     captureKindOther: draft.captureKindOther ?? '',
@@ -113,6 +120,8 @@ export function toDraftInput(draft: WizardDraft): ProductDraftInput {
     includes: draft.includes.map((item) => item.trim()).filter(Boolean),
     styles: draft.styles,
     styleOther: draft.styleOtherOn ? text(draft.styleOther) : undefined,
+    compatibility: draft.compatibility,
+    firmware: text(draft.firmware),
     capturedAmp: hasCapture ? text(draft.capturedAmp) : undefined,
     captureKind,
     captureKindOther:
@@ -138,7 +147,7 @@ export function centsToInput(cents: number): string {
 
 /**
  * Quebra de uma venda no formulário. Ainda não há pedido, então a comissão é
- * a cheia (15%) e a taxa é a estimada; `founder` mostra a venda isenta.
+ * a cheia (SELLER_RULES.commissionBps) e a taxa é a estimada; `founder` mostra a venda isenta.
  */
 export function formPriceBreakdown(priceCents: number) {
   const commissionCents = Math.round((priceCents * SELLER_RULES.commissionBps) / 10_000)

@@ -37,6 +37,7 @@ function editData(overrides: Partial<ProductEditData> = {}): ProductEditData {
       about: 'Gravado ao vivo.',
       includes: ['8 presets'],
       styles: ['Rock clássico'],
+      compatibility: ['LINE6_HELIX'],
       priceCents: 6792,
       free: false,
     },
@@ -70,6 +71,20 @@ describe('ProductWizard', () => {
     expect(screen.getByRole('button', { name: 'Enviar para análise' })).toBeDisabled()
     expect(
       screen.getByText('Para enviar falta: arquivos do pack enviados.'),
+    ).toBeInTheDocument()
+  })
+
+  test('rascunho antigo sem pedaleira abre normal; só o envio bloqueia e aponta a pedaleira', () => {
+    const base = editData().draft
+    renderWithIntl(
+      <ProductWizard
+        initial={editData({ draft: { ...base, compatibility: [] } })}
+        step={5}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Enviar para análise' })).toBeDisabled()
+    expect(
+      screen.getByText('Para enviar falta: pedaleira ou plugin.'),
     ).toBeInTheDocument()
   })
 
@@ -180,7 +195,14 @@ describe('ProductWizard', () => {
   test('stepper marca etapa anterior incompleta com "Falta algo"', () => {
     renderWithIntl(
       <ProductWizard
-        initial={editData({ draft: { kinds: [], title: '', priceCents: 6792 } })}
+        initial={editData({
+          draft: {
+            kinds: [],
+            title: '',
+            compatibility: ['LINE6_HELIX'],
+            priceCents: 6792,
+          },
+        })}
         step={3}
       />,
     )
@@ -260,7 +282,7 @@ describe('ProductWizard', () => {
     expect(review.getByText('Rock clássico, Shoegaze')).toBeInTheDocument()
     expect(review.getByText('1 arquivo do pack · sem prévia')).toBeInTheDocument()
     expect(
-      review.getByText(/R\$\s67,92 \(você recebe R\$\s54,63\)/),
+      review.getByText(/R\$\s67,92 \(você recebe R\$\s58,10\)/),
     ).toBeInTheDocument()
     expect(review.getByRole('button', { name: 'Editar Preço' })).toBeInTheDocument()
     expect(

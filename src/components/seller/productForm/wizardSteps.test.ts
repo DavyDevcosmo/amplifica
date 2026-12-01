@@ -12,6 +12,7 @@ const complete = {
   title: 'Plexi 68',
   shortDescription: 'Uma frase com mais de dez letras.',
   priceCents: 1000,
+  compatibility: ['LINE6_HELIX' as const],
 }
 
 describe('wizardSteps', () => {
@@ -36,10 +37,12 @@ describe('wizardSteps', () => {
     expect(parseStep(value as string | string[] | undefined)).toBe(expected)
   })
 
-  test('etapa 1 exige o básico; 2, 3 e 5 sempre ok; 4 exige preço ou gratuito', () => {
+  test('etapa 1 exige o básico; 2 exige pedaleira; 3 e 5 sempre ok; 4 exige preço ou gratuito', () => {
     expect(stepComplete(1, complete, 0)).toBe(true)
     expect(stepComplete(1, { ...complete, title: 'ab' }, 0)).toBe(false)
-    for (const step of [2, 3, 5] as const) expect(stepComplete(step, {}, 0)).toBe(true)
+    for (const step of [3, 5] as const) expect(stepComplete(step, {}, 0)).toBe(true)
+    expect(stepComplete(2, complete, 0)).toBe(true)
+    expect(stepComplete(2, { ...complete, compatibility: [] }, 0)).toBe(false)
     expect(stepComplete(4, { ...complete, priceCents: 999 }, 0)).toBe(false)
     expect(stepComplete(4, { ...complete, priceCents: 0, free: true }, 0)).toBe(true)
   })
@@ -61,6 +64,17 @@ describe('wizardSteps', () => {
     expect(input.capturedAmp).toBeUndefined()
     expect(input.captureKind).toBeUndefined()
     expect(input.captureKindOther).toBeUndefined()
+  })
+
+  test('toDraftInput leva a pedaleira e apara o firmware; firmware vazio vira undefined', () => {
+    const draft = toWizardDraft({ compatibility: ['LINE6_HELIX'], firmware: ' 3.80 ' })
+    expect(draft).toMatchObject({ compatibility: ['LINE6_HELIX'], firmware: ' 3.80 ' })
+    expect(toDraftInput(draft)).toMatchObject({
+      compatibility: ['LINE6_HELIX'],
+      firmware: '3.80',
+    })
+    expect(toDraftInput({ ...draft, firmware: '   ' }).firmware).toBeUndefined()
+    expect(toWizardDraft(undefined)).toMatchObject({ compatibility: [], firmware: '' })
   })
 
   test('toDraftInput mantém os campos de captura com Capture marcado', () => {

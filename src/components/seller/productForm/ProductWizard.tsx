@@ -39,7 +39,7 @@ import {
   type WizardStep,
 } from './wizardSteps'
 
-const CHECKLIST_IDS = new Set<string>(['basics', 'files', 'price'])
+const CHECKLIST_IDS = new Set<string>(['basics', 'device', 'files', 'price'])
 
 type Saved = { productId: string; created: boolean }
 
