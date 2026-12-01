@@ -2,8 +2,8 @@ import { LandmarkIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
-// Faixa noite com brilho azul: lembra de conectar o recebimento. Publicar não
-// pede dado bancário; vender pede.
+// Faixa noite com brilho azul: lembra de conectar a Stripe, que é exigida
+// para publicar (inclusive produto grátis).
 export function ReceivingBanner() {
   const t = useTranslations('seller.dashboard.banner')
 

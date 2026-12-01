@@ -48,8 +48,8 @@ describe('SellerProfileForm', () => {
         initial={profile({ displayName: 'Tiago Ramos', devices: ['Line 6'] })}
       />,
     )
-    await userEvent.clear(screen.getByLabelText('Nome de vendedor'))
-    await userEvent.type(screen.getByLabelText('Nome de vendedor'), 'Tiago R.')
+    await userEvent.clear(screen.getByLabelText('Nome de produtor'))
+    await userEvent.type(screen.getByLabelText('Nome de produtor'), 'Tiago R.')
     await userEvent.click(screen.getByRole('button', { name: 'Kemper' }))
     const preview = screen.getByRole('region', { name: PREVIEW })
     expect(within(preview).getByText('Tiago R.')).toBeInTheDocument()
@@ -79,7 +79,7 @@ describe('SellerProfileForm', () => {
     expect(preview.querySelectorAll('[data-social]')).toHaveLength(1)
     await userEvent.type(screen.getByLabelText('TikTok'), 'tiago_tone')
     expect(preview.querySelectorAll('[data-social]')).toHaveLength(2)
-    expect(within(preview).getByText(/Vendedor fundador/)).toBeInTheDocument()
+    expect(within(preview).getByText(/Produtor fundador/)).toBeInTheDocument()
   })
 
   test('contador da bio e botão de mudar foto', async () => {

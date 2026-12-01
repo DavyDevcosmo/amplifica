@@ -323,7 +323,7 @@ export async function SellFounder({
         </div>
         <div className="flex items-center justify-center">
           <div className="w-75">
-            <ProductCard product={card} />
+            <ProductCard product={card} demo />
           </div>
         </div>
       </div>

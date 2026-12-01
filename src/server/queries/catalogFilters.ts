@@ -20,12 +20,15 @@ export type CatalogRow = {
   id: string
   slug: string
   title: string
+  description?: string // resumo curto do card
   priceCents: number
   types: CatalogType[]
   devices: Device[]
   styles: string[]
   seller: string
   sellerSlug: string
+  sellerCity?: string
+  sellerAvatarUrl?: string
   founder?: boolean // produtor do Programa Fundador
   // título + resumo + vendedor, já sem acento e em minúsculas (busca).
   search: string

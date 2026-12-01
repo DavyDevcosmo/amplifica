@@ -1,9 +1,8 @@
 import 'server-only'
 import type { CatalogCardData } from '@/components/catalog/catalogTypes'
 import type { ProductType } from '@/generated/prisma/enums'
-import { r2Enabled } from '@/lib/env'
+import { imageUrlFor } from '@/lib/images'
 import { prisma } from '@/lib/prisma'
-import { publicUrlFor } from '@/lib/r2'
 import {
   CATALOG_DEVICES,
   type CatalogFilters,
@@ -15,7 +14,11 @@ import {
   type CatalogRow,
   normalizeSearch,
 } from '@/server/queries/catalogFilters'
-import { coverFile, LIVE_PRODUCT } from '@/server/queries/storefrontQueries'
+import {
+  avatarUrlOf,
+  coverFile,
+  LIVE_PRODUCT,
+} from '@/server/queries/storefrontQueries'
 
 // Catálogo público (/products): só produto PUBLICADO de vendedor ativo, na
 // versão no ar. Os filtros, as contagens e a paginação são calculados em
@@ -64,11 +67,14 @@ function toCard(row: CatalogRow): CatalogCardData {
     id: row.id,
     slug: row.slug,
     title: row.title,
+    description: row.description,
     priceCents: row.priceCents,
     device: labelled[0] ?? '',
     moreDevices: Math.max(0, labelled.length - 1),
     seller: row.seller,
     sellerSlug: row.sellerSlug,
+    sellerCity: row.sellerCity,
+    sellerAvatarUrl: row.sellerAvatarUrl,
     kind: KIND_OF[row.types[0] ?? 'preset'],
     founder: row.founder,
     coverUrl: row.coverUrl,
@@ -90,7 +96,16 @@ export async function getCatalogPage(
       productType: true,
       kinds: true,
       compatibility: true,
-      seller: { select: { displayName: true, isFounder: true, slug: true } },
+      seller: {
+        select: {
+          displayName: true,
+          isFounder: true,
+          slug: true,
+          city: true,
+          avatarKey: true,
+          user: { select: { image: true } },
+        },
+      },
       liveRevision: { select: { styles: true, files: coverFile } },
     },
   })
@@ -101,17 +116,20 @@ export async function getCatalogPage(
       id: product.id,
       slug: product.slug,
       title: product.title,
+      description: product.shortDescription,
       priceCents: product.priceCents,
       types: typesOf(product),
       devices: product.compatibility,
       styles: product.liveRevision?.styles ?? [],
       seller: product.seller.displayName,
       sellerSlug: product.seller.slug,
+      sellerCity: product.seller.city ?? undefined,
+      sellerAvatarUrl: avatarUrlOf(product.seller),
       founder: product.seller.isFounder,
       search: normalizeSearch(
         `${product.title} ${product.shortDescription} ${product.seller.displayName}`,
       ),
-      coverUrl: r2Enabled && key ? publicUrlFor(key) : undefined,
+      coverUrl: imageUrlFor(key, 'productCover'),
     }
   })
 

@@ -10,6 +10,10 @@ vi.mock('@/lib/env', () => ({
   get r2Enabled() {
     return flags.r2Enabled
   },
+  cloudinaryEnabled: true,
+}))
+vi.mock('@/lib/cloudinary', () => ({
+  cloudinaryUrl: (id: string, t: string) => `https://res.test/${t}/${id}`,
 }))
 vi.mock('@/lib/r2', () => ({
   publicUrlFor: (key: string) => `https://cdn.test/${key}`,
@@ -67,6 +71,7 @@ describe('getCatalogPage', () => {
         id: 'p1',
         slug: 'plexi',
         title: 'Plexi 68',
+        description: 'Crunch de Plexi',
         priceCents: 2990,
         device: 'Helix',
         moreDevices: 0,
@@ -84,7 +89,14 @@ describe('getCatalogPage', () => {
     await getCatalogPage(BASE)
 
     expect(findMany.mock.calls[0][0].select.seller).toEqual({
-      select: { displayName: true, isFounder: true, slug: true },
+      select: {
+        displayName: true,
+        isFounder: true,
+        slug: true,
+        city: true,
+        avatarKey: true,
+        user: { select: { image: true } },
+      },
     })
   })
 
@@ -157,6 +169,25 @@ describe('getCatalogPage', () => {
     const { items } = await getCatalogPage(BASE)
 
     expect(items[0]).toMatchObject({ device: '', moreDevices: 0 })
+  })
+
+  test('capa no Cloudinary sai com a variante productCover', async () => {
+    findMany.mockResolvedValue([
+      row({
+        liveRevision: {
+          styles: [],
+          files: [
+            {
+              r2Key: 'amplifica/products/p1/cover/0b6f1c2e-3a4d-4e5f-8a9b-1c2d3e4f5a6b',
+            },
+          ],
+        },
+      }),
+    ])
+    const { items } = await getCatalogPage(BASE)
+    expect(items[0]?.coverUrl).toBe(
+      'https://res.test/c_limit,w_1200/f_auto,q_auto/amplifica/products/p1/cover/0b6f1c2e-3a4d-4e5f-8a9b-1c2d3e4f5a6b',
+    )
   })
 
   test('sem R2 configurado não há URL de capa', async () => {
