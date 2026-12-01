@@ -28,7 +28,7 @@ async function signUpAsSeller(page: Page, displayName: string) {
   await signUpAndLogin(page, email)
   await page.goto('/seller')
   await expect(page).toHaveURL('/becomeSeller')
-  await page.getByLabel('Nome de vendedor').fill(displayName)
+  await page.getByLabel('Nome de produtor').fill(displayName)
   await page.getByRole('button', { name: 'Começar a vender' }).click()
   await expect(page).toHaveURL('/seller')
   await verifySellerStripe(email)

@@ -31,7 +31,7 @@ async function signUpAsSeller(
   await signUpAndLogin(page, email)
   await page.goto('/seller')
   await expect(page).toHaveURL('/becomeSeller')
-  await page.getByLabel('Nome de vendedor').fill(displayName)
+  await page.getByLabel('Nome de produtor').fill(displayName)
   await page.getByRole('button', { name: 'Começar a vender' }).click()
   await expect(page).toHaveURL('/seller')
   if (stripe === 'verified') {
@@ -80,7 +80,7 @@ test('vendedor novo: vira vendedor, cria rascunho, vê checklist', async ({ page
   await page.goto('/seller')
   await expect(page).toHaveURL('/becomeSeller')
 
-  await page.getByLabel('Nome de vendedor').fill('Davi Timbres')
+  await page.getByLabel('Nome de produtor').fill('Davi Timbres')
   await page.getByRole('button', { name: 'Começar a vender' }).click()
 
   // Painel de quem ainda não tem produto: checklist de início
@@ -221,7 +221,7 @@ test('celular: menu hambúrguer navega', async ({ page }) => {
   await expect(checklist).toHaveCount(0)
 
   // sem barra lateral: nenhuma navegação "Área do vendedor" até abrir o menu
-  const sellerNav = page.getByRole('navigation', { name: 'Área do vendedor' })
+  const sellerNav = page.getByRole('navigation', { name: 'Área do produtor' })
   await expect(sellerNav).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Abrir menu' }).click()

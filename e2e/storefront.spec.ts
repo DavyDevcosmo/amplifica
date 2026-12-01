@@ -53,7 +53,7 @@ async function createPublishedProduct(page: Page, title: string) {
   await signUpAndLogin(page, email)
   await page.goto('/seller')
   await expect(page).toHaveURL('/becomeSeller')
-  await page.getByLabel('Nome de vendedor').fill('Loja Teste')
+  await page.getByLabel('Nome de produtor').fill('Loja Teste')
   await page.getByRole('button', { name: 'Começar a vender' }).click()
   await expect(page).toHaveURL('/seller')
   await verifySellerStripe(email)
@@ -124,17 +124,17 @@ test('/sell: simulador recalcula "Você recebe" ao desligar o switch de Fundador
     page.getByRole('heading', { name: 'Quanto seus presets podem render?' }),
   ).toBeVisible()
   const net = page.getByText('Você recebe (estimado)').locator('..').locator('output')
-  const founder = page.getByRole('switch', { name: /vendedor fundador/ })
+  const founder = page.getByRole('switch', { name: /produtor fundador/ })
 
   await expect(founder).toHaveAttribute('aria-checked', 'true')
-  await expect(page.getByText(/Comissão Amplifica \(15%\) · 10 isentas/)).toBeVisible()
+  await expect(page.getByText(/Comissão Amplifica \(9,9%\) · 10 isentas/)).toBeVisible()
   const withFounder = (await net.textContent())?.trim()
   expect(withFounder).toMatch(/R\$/)
 
   await founder.click()
   await expect(founder).toHaveAttribute('aria-checked', 'false')
   await expect(
-    page.getByText('Comissão Amplifica (15%)', { exact: true }),
+    page.getByText('Comissão Amplifica (9,9%)', { exact: true }),
   ).toBeVisible()
   // sem a isenção, a comissão incide sobre todas as vendas: o líquido cai
   await expect(net).not.toHaveText(withFounder ?? '')
