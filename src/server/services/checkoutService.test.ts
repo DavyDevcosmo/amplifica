@@ -80,13 +80,13 @@ beforeEach(() => {
 })
 
 describe('splitSale', () => {
-  test('vendedor comum paga 15% de comissão; taxa estimada da Stripe sai do vendedor', () => {
+  test('vendedor comum paga 9,9% de comissão; taxa estimada da Stripe sai do vendedor', () => {
     const r = splitSale(10_000, { isFounder: false, founderWaivedSalesCount: 0 }, NOW)
     // processamento estimado: 3,99% (399) + 39 = 438
     expect(r).toEqual({
-      commissionBps: 1500,
-      platformFeeCents: 1500,
-      sellerAmountCents: 10_000 - 1500 - 438,
+      commissionBps: 990,
+      platformFeeCents: 990,
+      sellerAmountCents: 10_000 - 990 - 438,
     })
   })
 
@@ -97,16 +97,16 @@ describe('splitSale', () => {
     expect(r.sellerAmountCents).toBe(10_000 - 438)
   })
 
-  test('Fundador que já usou as 10 vendas isentas volta a 15%', () => {
+  test('Fundador que já usou as 10 vendas isentas volta a 9,9%', () => {
     const r = splitSale(10_000, { isFounder: true, founderWaivedSalesCount: 10 }, NOW)
-    expect(r.commissionBps).toBe(1500)
-    expect(r.platformFeeCents).toBe(1500)
+    expect(r.commissionBps).toBe(990)
+    expect(r.platformFeeCents).toBe(990)
   })
 
-  test('Fundador com a janela de 90 dias encerrada volta a 15%', () => {
+  test('Fundador com a janela de 90 dias encerrada volta a 9,9%', () => {
     mockEnv.FOUNDER_PROGRAM_STARTS_AT = new Date(NOW.getTime() - 91 * DAY).toISOString()
     const r = splitSale(10_000, { isFounder: true, founderWaivedSalesCount: 0 }, NOW)
-    expect(r.commissionBps).toBe(1500)
+    expect(r.commissionBps).toBe(990)
   })
 
   test('Fundador dentro da janela de 90 dias segue isento', () => {
@@ -119,13 +119,13 @@ describe('splitSale', () => {
     expect(
       splitSale(5000, { isFounder: false, founderWaivedSalesCount: 0 }, NOW)
         .commissionBps,
-    ).toBe(1500)
+    ).toBe(990)
   })
 
   test('comissão em centavos inteiros e valor do vendedor nunca negativo', () => {
     const r = splitSale(1001, { isFounder: false, founderWaivedSalesCount: 0 }, NOW)
     expect(Number.isInteger(r.platformFeeCents)).toBe(true)
-    expect(r.platformFeeCents).toBe(150) // 150,15 -> 150
+    expect(r.platformFeeCents).toBe(99) // 99,099 -> 99
     const tiny = splitSale(10, { isFounder: false, founderWaivedSalesCount: 0 }, NOW)
     expect(tiny.sellerAmountCents).toBe(0)
   })
@@ -151,9 +151,9 @@ describe('resolveCheckoutItems', () => {
           sellerId: 's1',
           sellerUserId: 'seller-user',
           sellerName: 'Tiago Tones',
-          commissionBps: 1500,
-          platformFeeCents: 1500,
-          sellerAmountCents: 8062,
+          commissionBps: 990,
+          platformFeeCents: 990,
+          sellerAmountCents: 8572,
         },
       ],
     })
@@ -279,9 +279,9 @@ describe('createCheckout', () => {
       revisionId: 'r1',
       sellerId: 's1',
       priceCents: 10_000,
-      commissionBps: 1500,
-      platformFeeCents: 1500,
-      sellerAmountCents: 8062,
+      commissionBps: 990,
+      platformFeeCents: 990,
+      sellerAmountCents: 8572,
     })
     const hold = data.items.create[0].availableAt.getTime() - Date.now()
     expect(hold).toBeGreaterThan(29.9 * DAY)
@@ -373,7 +373,7 @@ describe('fulfillOrder', () => {
     return {
       id: 'oi1',
       productId: 'p1',
-      commissionBps: 1500,
+      commissionBps: 990,
       priceCents: 10_000,
       sellerId: 's1',
       seller: { userId: 'seller-user' },

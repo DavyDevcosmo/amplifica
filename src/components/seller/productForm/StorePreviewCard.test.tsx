@@ -68,7 +68,7 @@ describe('StorePreviewCard', () => {
     expect(screen.queryByText(/R\$/)).not.toBeInTheDocument()
   })
 
-  test('não mostra mais a descrição curta nem os estilos (tags) no preview', () => {
+  test('mostra a descrição curta, mas não os estilos (tags), no preview', () => {
     renderPreview({
       title: 'Plexi 68',
       kinds: ['PRESET'],
@@ -77,8 +77,8 @@ describe('StorePreviewCard', () => {
     })
 
     expect(
-      screen.queryByText('Crunch de Plexi com a cadeia de palco.'),
-    ).not.toBeInTheDocument()
+      screen.getByText('Crunch de Plexi com a cadeia de palco.'),
+    ).toBeInTheDocument()
     expect(
       screen.queryByText('A descrição curta aparece aqui.'),
     ).not.toBeInTheDocument()

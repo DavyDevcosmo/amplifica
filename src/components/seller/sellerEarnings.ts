@@ -5,7 +5,7 @@
 //
 // Tudo em centavos (Int) e pontos-base (1% = 100 bps): nunca Float pra dinheiro.
 export const SELLER_RULES = {
-  commissionBps: 1500, // 15% por venda
+  commissionBps: 990, // 9,9% por venda (confirmado com o dono em 2026-12-01)
   founderFreeSales: 10, // Fundador: 0% de comissão nas 10 primeiras vendas...
   founderWindowDays: 90, // ...válido até 90 dias após o lançamento
   payoutHoldDays: 30, // saldo libera para saque 30 dias após cada venda

@@ -50,7 +50,7 @@ type SplitSeller = { isFounder: boolean; founderWaivedSalesCount: number }
 
 /**
  * Comissão e valor do vendedor de uma venda. Fundador não paga comissão nas
- * primeiras vendas dentro da janela do programa; depois volta a 15%.
+ * primeiras vendas dentro da janela do programa; depois volta à comissão cheia (SELLER_RULES.commissionBps).
  */
 export function splitSale(priceCents: number, seller: SplitSeller, now: Date) {
   const startsAt = env.FOUNDER_PROGRAM_STARTS_AT

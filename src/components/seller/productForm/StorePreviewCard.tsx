@@ -33,12 +33,17 @@ export function StorePreviewCard({
         {t('preview.eyebrow')}
       </p>
       <article className="flex flex-col gap-3.5 rounded-[20px] bg-card p-4 text-card-foreground">
-        <CardMedia seed={title} coverUrl={coverUrl ?? undefined} />
+        <CardMedia seed={title} coverUrl={coverUrl ?? undefined} compact />
         <div className="flex flex-col gap-1">
           <h3 className="text-xl leading-tight wrap-anywhere">{title}</h3>
           <p className="text-sm leading-5 text-muted-foreground">
             {kinds || t('preview.kindPlaceholder')}
           </p>
+          {draft.shortDescription?.trim() ? (
+            <p className="line-clamp-3 text-sm leading-5 text-muted-foreground wrap-anywhere">
+              {draft.shortDescription.trim()}
+            </p>
+          ) : null}
         </div>
         <div className="flex items-center justify-between gap-3">
           <span className="text-xl leading-6 font-extrabold whitespace-nowrap tabular-nums">
@@ -46,7 +51,7 @@ export function StorePreviewCard({
               ? t('preview.free')
               : formatCurrency(draft.priceCents ?? 0, { locale })}
           </span>
-          <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-background px-5 text-[0.9375rem] font-semibold text-foreground">
+          <span className="inline-flex h-11 shrink-0 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">
             {free ? t('preview.download') : t('preview.buy')}
           </span>
         </div>

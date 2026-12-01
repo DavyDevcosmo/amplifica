@@ -15,7 +15,7 @@ describe('StepPrice', () => {
         onChange={onChange}
       />,
     )
-    expect(screen.getByText('R$ 54,63')).toBeInTheDocument() // 6792 − 1019 − 310
+    expect(screen.getByText('R$ 58,10')).toBeInTheDocument() // 6792 − 1019 − 310
     expect(
       screen.getByText(/nas suas 3 vendas isentas restantes você recebe R\$ 64,82/),
     ).toBeInTheDocument()
@@ -63,7 +63,7 @@ describe('StepPrice', () => {
     expect(
       screen.getByText('Mínimo de R$ 10,00. Você pode mudar depois.'),
     ).toBeInTheDocument()
-    expect(screen.getByText('− R$ 10,19')).toBeInTheDocument()
+    expect(screen.getByText('− R$ 6,72')).toBeInTheDocument()
     expect(screen.getByText('− R$ 3,10')).toBeInTheDocument()
     expect(screen.queryByText(/vendedor fundador/)).not.toBeInTheDocument()
     expect(screen.getByLabelText('Preço de venda')).toHaveAttribute(

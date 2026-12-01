@@ -8,7 +8,7 @@ import {
 } from './sellerEarnings'
 
 describe('simulateMonthlyEarnings', () => {
-  test('sem Fundador: 15% de comissão e processamento em toda venda', () => {
+  test('sem Fundador: 9,9% de comissão e processamento em toda venda', () => {
     const result = simulateMonthlyEarnings({
       priceCents: 4900,
       sales: 20,
@@ -17,11 +17,11 @@ describe('simulateMonthlyEarnings', () => {
 
     expect(result.grossCents).toBe(98_000)
     expect(result.exemptSales).toBe(0)
-    // 15% de R$ 49,00 = R$ 7,35 por venda
-    expect(result.commissionCents).toBe(735 * 20)
+    // 9,9% de R$ 49,00 = R$ 4,85 (arredondado) por venda
+    expect(result.commissionCents).toBe(485 * 20)
     // 3,99% de R$ 49,00 = R$ 1,96 (arredondado) + R$ 0,39 por venda
     expect(result.processingCents).toBe((196 + 39) * 20)
-    expect(result.netCents).toBe(98_000 - 14_700 - 4_700)
+    expect(result.netCents).toBe(98_000 - 9_700 - 4_700)
   })
 
   test('Fundador: as 10 primeiras vendas não pagam comissão', () => {
@@ -32,7 +32,7 @@ describe('simulateMonthlyEarnings', () => {
     })
 
     expect(result.exemptSales).toBe(SELLER_RULES.founderFreeSales)
-    expect(result.commissionCents).toBe(735 * 10)
+    expect(result.commissionCents).toBe(485 * 10)
   })
 
   test('Fundador com menos de 10 vendas: comissão zero', () => {

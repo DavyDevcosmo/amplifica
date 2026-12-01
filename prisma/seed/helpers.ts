@@ -1,5 +1,5 @@
 export const SEED_PASSWORD = 'senha123'
-export const PLATFORM_COMMISSION_BPS = 1500
+export const PLATFORM_COMMISSION_BPS = 990
 export const HOLD_DAYS = 30
 
 export const daysAgo = (days: number) =>
