@@ -1,8 +1,18 @@
 import 'server-only'
 import { randomUUID } from 'node:crypto'
-import { env } from '@/lib/env'
+import { signImageUpload } from '@/lib/cloudinary'
+import { cloudinaryEnabled, env } from '@/lib/env'
+import {
+  CLOUDINARY_PREFIX,
+  checkUploadedImage,
+  deleteStoredImage,
+  imageUrlFor,
+  isCloudinaryId,
+  isOwnedCloudinaryId,
+} from '@/lib/images'
 import { prisma } from '@/lib/prisma'
 import { createPresignedPutUrl, deleteObject, headObject, publicUrlFor } from '@/lib/r2'
+import type { UploadTarget } from '@/lib/uploadTarget'
 
 export const MAX_AVATAR_BYTES = 2 * 1024 * 1024 // 2 MB
 
@@ -37,16 +47,46 @@ function avatarKeyPrefix(userId: string) {
   return `avatars/${userId}/`
 }
 
+function cloudinaryAvatarPrefix(userId: string) {
+  return `${CLOUDINARY_PREFIX}avatars/${userId}/`
+}
+
+// public ID da foto dentro da URL de entrega (com transformação e versão).
+const CLOUDINARY_AVATAR_IN_URL =
+  /(amplifica\/avatars\/[^/]+\/[0-9a-f-]{36})(?:\.\w+)?(?:\?.*)?$/
+
+// Chave da foto anterior para apagar: do R2, do Cloudinary, ou nenhuma (foto
+// do Google, por exemplo). `user.image` pode ter qualquer texto (o Better Auth
+// deixa o próprio usuário mudar), então só vale chave da pasta deste usuário —
+// senão trocar a foto apagaria a imagem de outra pessoa.
+function storedKeyOf(userId: string, image: string | null): string | null {
+  if (!image) return null
+  if (env.R2_PUBLIC_URL && image.startsWith(`${env.R2_PUBLIC_URL}/`)) {
+    const key = image.slice(env.R2_PUBLIC_URL.length + 1)
+    const prefix = avatarKeyPrefix(userId)
+    const tail = key.slice(prefix.length)
+    return key.startsWith(prefix) && !tail.includes('/') && !tail.includes('..')
+      ? key
+      : null
+  }
+  if (image.startsWith('https://res.cloudinary.com/')) {
+    const id = CLOUDINARY_AVATAR_IN_URL.exec(image)?.[1]
+    return id && isOwnedCloudinaryId(id, cloudinaryAvatarPrefix(userId)) ? id : null
+  }
+  return null
+}
+
 /**
- * Gera a URL pré-assinada de upload. Não escreve nada no banco ainda — só
- * depois que o upload terminar de verdade (`confirmAvatar`) é que
- * `user.image` muda, pra nunca apontar pra uma chave que não existe no R2.
+ * Gera o destino do upload (POST assinado no Cloudinary ou PUT no R2). Não
+ * escreve nada no banco ainda — só depois que o upload terminar de verdade
+ * (`confirmAvatar`) é que `user.image` muda, pra nunca apontar pra uma
+ * imagem que não existe.
  */
 export async function createAvatarUpload(
   userId: string,
   contentType: string,
   size: number,
-) {
+): Promise<UploadTarget> {
   if (!isAllowedContentType(contentType)) {
     throw new Error('Formato de imagem não aceito (use PNG, JPEG ou WEBP)')
   }
@@ -54,60 +94,71 @@ export async function createAvatarUpload(
     throw new Error('Imagem maior que o limite de 2 MB')
   }
 
+  if (cloudinaryEnabled) {
+    const key = `${cloudinaryAvatarPrefix(userId)}${randomUUID()}`
+    return { method: 'POST', key, ...signImageUpload(key) }
+  }
+
   const extension = ALLOWED_CONTENT_TYPES[contentType]
   const key = `${avatarKeyPrefix(userId)}${randomUUID()}.${extension}`
-  const uploadUrl = await createPresignedPutUrl(publicBucket(), key, contentType, size)
-  return { uploadUrl, key }
+  const url = await createPresignedPutUrl(publicBucket(), key, contentType, size)
+  return { method: 'PUT', url, key }
 }
 
-/**
- * Confere que a chave pertence ao usuário (prefixo `avatars/{userId}/`),
- * atualiza `user.image` e apaga o avatar anterior do bucket — nunca deixa
- * lixo acumulando no R2 a cada troca de foto.
- */
-export async function confirmAvatar(userId: string, key: string) {
+const UPLOAD_REJECTED = 'Upload não encontrado ou maior que o limite permitido'
+
+// Cloudinary: confere dono, existência, formato e tamanho. Upload fora da
+// regra é apagado na hora (senão vira lixo que nada referencia).
+async function verifyCloudinaryAvatar(userId: string, key: string) {
+  if (!isOwnedCloudinaryId(key, cloudinaryAvatarPrefix(userId))) {
+    throw new Error('Chave de avatar não pertence a este usuário')
+  }
+  const check = await checkUploadedImage(key, MAX_AVATAR_BYTES)
+  if (!check.ok) {
+    if (check.reason !== 'missing') await deleteStoredImage(key)
+    throw new Error(UPLOAD_REJECTED)
+  }
+}
+
+// R2: a URL pré-assinada só *deveria* impedir um PUT maior, mas isso depende
+// de o R2 de fato validar o Content-Length assinado; por isso confere o
+// objeto real e apaga o que veio fora do limite.
+async function verifyR2Avatar(userId: string, key: string) {
   if (!key.startsWith(avatarKeyPrefix(userId))) {
     throw new Error('Chave de avatar não pertence a este usuário')
   }
   const bucket = publicBucket()
-
-  // Confere que o upload aconteceu de verdade e respeitou o limite — a URL
-  // pré-assinada só *deveria* impedir um PUT maior, mas isso depende de o R2
-  // de fato validar o Content-Length assinado; sem essa checagem aqui,
-  // `user.image` podia apontar pra uma chave inexistente ou maior que o
-  // limite sem ninguém perceber.
   const head = await headObject(bucket, key)
   if (!head?.contentLength || head.contentLength > MAX_AVATAR_BYTES) {
-    // O arquivo já foi parar no bucket (o PUT pré-assinado aconteceu antes
-    // dessa checagem) — se não apagar aqui, fica lixo órfão em
-    // avatars/{userId}/ pra sempre, já que `user.image` nunca vai apontar
-    // pra essa chave.
     if (head) {
       await deleteObject(bucket, key).catch((error) =>
         console.error('[avatarService] falha ao apagar upload rejeitado', error),
       )
     }
-    throw new Error('Upload não encontrado ou maior que o limite permitido')
+    throw new Error(UPLOAD_REJECTED)
   }
+}
+
+/**
+ * Confere o upload, atualiza `user.image` e apaga a foto anterior (do R2 ou
+ * do Cloudinary) — nunca deixa lixo acumulando a cada troca de foto.
+ */
+export async function confirmAvatar(userId: string, key: string) {
+  const fromCloudinary = isCloudinaryId(key)
+  if (fromCloudinary && !cloudinaryEnabled) {
+    throw new Error('Chave de avatar não pertence a este usuário')
+  }
+  if (fromCloudinary) await verifyCloudinaryAvatar(userId, key)
+  else await verifyR2Avatar(userId, key)
+
+  const imageUrl = fromCloudinary ? imageUrlFor(key, 'avatar') : publicUrlFor(key)
+  if (!imageUrl) throw new Error(UPLOAD_REJECTED)
 
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } })
-  const previousImage = user.image
+  await prisma.user.update({ where: { id: userId }, data: { image: imageUrl } })
 
-  await prisma.user.update({
-    where: { id: userId },
-    data: { image: publicUrlFor(key) },
-  })
+  const previousKey = storedKeyOf(userId, user.image)
+  if (previousKey && previousKey !== key) await deleteStoredImage(previousKey)
 
-  const previousKey =
-    previousImage && env.R2_PUBLIC_URL && previousImage.startsWith(env.R2_PUBLIC_URL)
-      ? previousImage.slice(env.R2_PUBLIC_URL.length + 1)
-      : null
-
-  if (previousKey) {
-    await deleteObject(bucket, previousKey).catch((error) =>
-      console.error('[avatarService] falha ao apagar avatar antigo', error),
-    )
-  }
-
-  return publicUrlFor(key)
+  return imageUrl
 }

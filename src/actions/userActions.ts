@@ -2,12 +2,13 @@
 
 import { headers } from 'next/headers'
 import { type ActionResult, fail, ok } from '@/lib/actionResult'
-import { auth, getSession } from '@/lib/auth'
+import { auth, getSession, refreshSessionCache } from '@/lib/auth'
 import {
   authFailure,
   invalidInputFailure,
   sessionExpiredFailure,
 } from '@/lib/authErrors'
+import type { UploadTarget } from '@/lib/uploadTarget'
 import {
   type AvatarUploadInput,
   avatarUploadSchema,
@@ -100,7 +101,7 @@ export async function setPasswordAction(
 
 export async function requestAvatarUploadAction(
   input: AvatarUploadInput,
-): Promise<ActionResult<{ uploadUrl: string; key: string }>> {
+): Promise<ActionResult<UploadTarget>> {
   const parsed = avatarUploadSchema.safeParse(input)
   if (!parsed.success) {
     return invalidInputFailure(parsed.error.issues[0]?.message)
@@ -134,6 +135,7 @@ export async function confirmAvatarAction(
 
   try {
     const imageUrl = await confirmAvatar(session.user.id, parsed.data.key)
+    await refreshSessionCache()
     return ok({ imageUrl })
   } catch (error) {
     return fail(error instanceof Error ? error.message : 'Falha ao confirmar avatar')

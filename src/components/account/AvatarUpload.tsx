@@ -10,6 +10,7 @@ import { useIssueTranslator } from '@/components/auth/fieldErrors'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+import { sendUpload } from '@/lib/uploadTarget'
 import { getInitials } from '@/lib/utils'
 import { avatarUploadSchema } from '@/schemas/userSchema'
 
@@ -54,12 +55,9 @@ export function AvatarUpload({
         return
       }
 
-      const putResponse = await fetch(uploadResult.data.uploadUrl, {
-        method: 'PUT',
-        headers: { 'Content-Type': file.type },
-        body: file,
-      })
-      if (!putResponse.ok) {
+      try {
+        await sendUpload(uploadResult.data, file, file.type)
+      } catch {
         toast.error(t('uploadFailed'))
         return
       }

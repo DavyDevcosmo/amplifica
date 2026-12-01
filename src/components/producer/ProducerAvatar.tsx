@@ -12,10 +12,13 @@ export function ProducerAvatar({
   name,
   url,
   className,
+  initialsClassName,
 }: {
   name: string
   url?: string
   className?: string
+  // Tamanho das iniciais; o padrão é o do cartão grande da lista de produtores.
+  initialsClassName?: string
 }) {
   return (
     <span
@@ -29,7 +32,12 @@ export function ProducerAvatar({
         // biome-ignore lint/performance/noImgElement: URL pública do R2, sem otimização do Next
         <img src={url} alt="" className="absolute inset-0 size-full object-cover" />
       ) : (
-        <span className="font-display text-[clamp(1.75rem,5vw,2.75rem)] leading-none">
+        <span
+          className={cn(
+            'font-display text-[clamp(1.75rem,5vw,2.75rem)] leading-none',
+            initialsClassName,
+          )}
+        >
           {initialsOf(name)}
         </span>
       )}

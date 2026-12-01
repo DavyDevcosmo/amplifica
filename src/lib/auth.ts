@@ -190,6 +190,19 @@ export const getSession = cache(async function getSession() {
   return auth.api.getSession({ headers: await headers() })
 })
 
+/**
+ * Relê a sessão do banco e regrava o cookie do cookieCache (o plugin
+ * nextCookies grava o Set-Cookie dentro da server action). Use depois de mudar
+ * um dado do usuário por fora do Better Auth (ex.: `user.image`), senão a
+ * sessão em cache mostra o valor antigo por até 5 min.
+ */
+export async function refreshSessionCache() {
+  await auth.api.getSession({
+    headers: await headers(),
+    query: { disableCookieCache: true },
+  })
+}
+
 export async function requireUser(callbackPath?: string) {
   const session = await getSession()
   if (!session) {
