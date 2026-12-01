@@ -1,6 +1,6 @@
 'use client'
 
-import { HouseIcon, MenuIcon, XIcon } from 'lucide-react'
+import { ExternalLinkIcon, HouseIcon, MenuIcon, XIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -15,7 +15,13 @@ const linkClass =
 // Cabeçalho da área do vendedor abaixo de lg: logo + hambúrguer. Aberto, o
 // menu empurra o conteúdo (não fica sobreposto) e fecha ao trocar de rota
 // ou com Escape.
-export function SellerMobileHeader({ className }: { className?: string }) {
+export function SellerMobileHeader({
+  slug,
+  className,
+}: {
+  slug: string
+  className?: string
+}) {
   const t = useTranslations('seller')
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
@@ -96,7 +102,14 @@ export function SellerMobileHeader({ className }: { className?: string }) {
               )
             })}
           </ul>
-          <div className="mt-2 border-t border-nevoa/15 pt-2">
+          <div className="mt-2 flex flex-col border-t border-nevoa/15 pt-2">
+            <Link
+              href={`/stores/${slug}`}
+              className={cn(linkClass, 'min-h-12 text-sm text-nevoa')}
+            >
+              <ExternalLinkIcon aria-hidden className="size-5" strokeWidth={1.8} />
+              {t('shell.viewPublicPage')}
+            </Link>
             <Link href="/" className={cn(linkClass, 'min-h-12 text-sm text-nevoa')}>
               <HouseIcon aria-hidden className="size-5" strokeWidth={1.8} />
               {t('shell.backToStore')}

@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeftIcon, PlusIcon } from 'lucide-react'
+import { ChevronLeftIcon, ExternalLinkIcon, PlusIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -34,12 +34,14 @@ export function SellerSidebar({
   image,
   isFounder,
   heldCents,
+  slug,
   className,
 }: {
   name: string
   image: string | null
   isFounder: boolean
   heldCents: Promise<number>
+  slug: string
   className?: string
 }) {
   const t = useTranslations('seller')
@@ -89,6 +91,17 @@ export function SellerSidebar({
             {isFounder ? t('shell.founder') : t('shell.seller')}
           </span>
         </span>
+      </Link>
+
+      <Link
+        href={`/stores/${slug}`}
+        className={cn(
+          'flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold text-nevoa hover:bg-white/6',
+          focusRing,
+        )}
+      >
+        <ExternalLinkIcon aria-hidden className="size-[18px]" strokeWidth={1.8} />
+        {t('shell.viewPublicPage')}
       </Link>
 
       <Link
