@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
       ...(devStorage
         ? [{ protocol: 'http' as const, hostname: 'localhost', port: '9000' }]
         : []),
+      // fotos e capas enviadas para o Cloudinary
+      { protocol: 'https', hostname: 'res.cloudinary.com' },
       // foto de perfil do Google, quando o login é via OAuth
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
     ],

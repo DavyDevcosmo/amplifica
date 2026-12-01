@@ -9,6 +9,12 @@ import * as z from 'zod'
 // GOOGLE_CLIENT_ID/SECRET o botão do Google some, sem RESEND_API_KEY o
 // e-mail cai pro console, sem as variáveis do R2 o upload de avatar fica
 // indisponível.
+// Variável presente mas vazia (`X=""` no .env) conta como ausente.
+const optionalText = z.preprocess(
+  (value) => (value === '' ? undefined : value),
+  z.string().min(1).optional(),
+)
+
 const envSchema = z
   .object({
     DATABASE_URL: z.string().min(1, 'DATABASE_URL é obrigatória'),
@@ -34,6 +40,12 @@ const envSchema = z
     // Bucket privado dos entregáveis (nunca público). Sem ele, o upload de
     // arquivos de produto fica indisponível; o de avatar continua.
     R2_PRIVATE_BUCKET: z.string().min(1).optional(),
+
+    // Cloudinary: foto e capa do produtor e capa do produto. Sem as três, essas
+    // imagens continuam no bucket público do R2.
+    CLOUDINARY_CLOUD_NAME: optionalText,
+    CLOUDINARY_API_KEY: optionalText,
+    CLOUDINARY_API_SECRET: optionalText,
 
     CRON_SECRET: z.string().min(1).optional(),
 
@@ -93,6 +105,10 @@ export const r2Enabled = Boolean(
     env.R2_SECRET_ACCESS_KEY &&
     env.R2_PUBLIC_BUCKET &&
     env.R2_PUBLIC_URL,
+)
+
+export const cloudinaryEnabled = Boolean(
+  env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET,
 )
 
 export const stripeEnabled = Boolean(env.STRIPE_SECRET_KEY)
