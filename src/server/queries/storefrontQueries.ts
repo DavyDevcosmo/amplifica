@@ -7,9 +7,9 @@ import type {
 } from '@/components/product/productTypes'
 import type { Prisma } from '@/generated/prisma/client'
 import type { Device } from '@/generated/prisma/enums'
-import { r2Enabled } from '@/lib/env'
+import { imageUrlFor } from '@/lib/images'
 import { prisma } from '@/lib/prisma'
-import { publicUrlFor } from '@/lib/r2'
+import { CATALOG_DEVICES } from '@/schemas/catalogSchema'
 import { youtubeVideoId } from '@/schemas/productSchema'
 
 // Leitura da loja pública: só produto PUBLICADO (aprovado pelo admin), de
@@ -55,7 +55,16 @@ export const cardSelect = {
   productType: true,
   kinds: true,
   compatibility: true,
-  seller: { select: { isFounder: true, displayName: true, slug: true } },
+  seller: {
+    select: {
+      isFounder: true,
+      displayName: true,
+      slug: true,
+      city: true,
+      avatarKey: true,
+      user: { select: { image: true } },
+    },
+  },
   liveRevision: { select: { files: coverFile } },
 } satisfies Prisma.ProductSelect
 
@@ -69,15 +78,27 @@ function kindOf(row: Pick<CardRow, 'kinds' | 'productType'>): ProductKind {
 
 function coverUrlOf(row: Pick<CardRow, 'liveRevision'>): string | undefined {
   const key = row.liveRevision?.files[0]?.r2Key
-  return r2Enabled && key ? publicUrlFor(key) : undefined
+  return imageUrlFor(key, 'productCover')
+}
+
+// A foto do produtor é a da conta (`user.image`, enviada em /seller/profile ou
+// vinda do Google). `avatarKey` do perfil fica como reserva para dados antigos.
+export function avatarUrlOf(row: {
+  avatarKey?: string | null
+  user?: { image: string | null } | null
+}): string | undefined {
+  if (row.user?.image) return row.user.image
+  return imageUrlFor(row.avatarKey, 'avatar')
 }
 
 export function toCard(row: CardRow): ProductCardData {
-  const { device, brand } = DEVICES[row.compatibility[0] ?? 'OTHER']
+  const first = row.compatibility[0] ?? 'OTHER'
+  const { device, brand } = DEVICES[first]
   return {
     slug: row.slug,
     device,
     brand,
+    deviceSlug: CATALOG_DEVICES.find((entry) => entry.device === first)?.slug,
     kind: kindOf(row),
     title: row.title,
     description: row.shortDescription || row.description,
@@ -85,6 +106,8 @@ export function toCard(row: CardRow): ProductCardData {
     founder: row.seller.isFounder,
     sellerName: row.seller.displayName,
     sellerSlug: row.seller.slug,
+    sellerCity: row.seller.city ?? undefined,
+    sellerAvatarUrl: avatarUrlOf(row.seller),
     coverUrl: coverUrlOf(row),
   }
 }
@@ -182,6 +205,7 @@ export async function getPublishedProductDetail(
     select: {
       ...cardSelect,
       id: true,
+      firmware: true,
       reviews: {
         orderBy: { createdAt: 'desc' },
         take: 50,
@@ -205,6 +229,9 @@ export async function getPublishedProductDetail(
           isFounder: true,
           slug: true,
           displayName: true,
+          city: true,
+          avatarKey: true,
+          user: { select: { image: true } },
           bio: true,
           devices: true,
           createdAt: true,
@@ -245,6 +272,7 @@ export async function getPublishedProductDetail(
 
   return {
     ...card,
+    id: row.id,
     about: row.description
       .split(/\n{2,}/)
       .filter((paragraph) => paragraph.trim() !== ''),
@@ -261,6 +289,7 @@ export async function getPublishedProductDetail(
     seller: {
       name: seller.displayName,
       slug: seller.slug,
+      avatarUrl: avatarUrlOf(seller),
       since: seller.createdAt.getFullYear(),
       packCount: seller._count.products,
       devices: seller.devices.join(', '),
@@ -269,6 +298,7 @@ export async function getPublishedProductDetail(
     },
     specs: {
       device: card.device,
+      firmware: row.firmware?.trim() || undefined,
       files: deliverables.length > 0 ? String(deliverables.length) : undefined,
       format: extensionsOf(deliverables.map((file) => file.fileName)) || undefined,
     },

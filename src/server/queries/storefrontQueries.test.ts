@@ -14,6 +14,10 @@ vi.mock('@/lib/env', () => ({
   get r2Enabled() {
     return flags.r2Enabled
   },
+  cloudinaryEnabled: true,
+}))
+vi.mock('@/lib/cloudinary', () => ({
+  cloudinaryUrl: (id: string, t: string) => `https://res.test/${t}/${id}`,
 }))
 vi.mock('@/lib/r2', () => ({
   publicUrlFor: (key: string) => `https://cdn.test/${key}`,
@@ -77,6 +81,7 @@ describe('getPublishedProducts', () => {
       slug: 'plexi',
       device: 'LINE 6 HELIX',
       brand: 'LINE 6',
+      deviceSlug: 'helix',
       kind: 'PRESET',
       title: 'Plexi 68',
       description: 'Curta',
@@ -84,6 +89,8 @@ describe('getPublishedProducts', () => {
       founder: true,
       sellerName: 'Davi Timbres',
       sellerSlug: 'davi-timbres',
+      sellerCity: undefined,
+      sellerAvatarUrl: undefined,
       coverUrl: 'https://cdn.test/covers/a.webp',
     })
   })
@@ -92,8 +99,29 @@ describe('getPublishedProducts', () => {
     findMany.mockResolvedValue([])
     await getPublishedProducts()
     expect(findMany.mock.calls[0][0].select.seller).toEqual({
-      select: { isFounder: true, displayName: true, slug: true },
+      select: {
+        displayName: true,
+        isFounder: true,
+        slug: true,
+        city: true,
+        avatarKey: true,
+        user: { select: { image: true } },
+      },
     })
+  })
+
+  test('deviceSlug vem da primeira pedaleira do catálogo; sem pedaleira fica undefined', async () => {
+    findMany.mockResolvedValue([
+      row({ compatibility: ['LINE6_HELIX'] }),
+      row({ compatibility: [] }),
+      row({ compatibility: ['OTHER'] }),
+    ])
+    const cards = await getPublishedProducts()
+    expect(cards.map((card) => card.deviceSlug)).toEqual([
+      'helix',
+      undefined,
+      undefined,
+    ])
   })
 
   test('compatibilidade vazia vira device e brand vazios', async () => {
@@ -134,6 +162,25 @@ describe('getPublishedProducts', () => {
     findMany.mockResolvedValue([row()])
     const [card] = await getPublishedProducts()
     expect(card.coverUrl).toBeUndefined()
+  })
+
+  test('capa no Cloudinary sai com a variante productCover', async () => {
+    findMany.mockResolvedValue([
+      row({
+        liveRevision: {
+          styles: [],
+          files: [
+            {
+              r2Key: 'amplifica/products/p1/cover/0b6f1c2e-3a4d-4e5f-8a9b-1c2d3e4f5a6b',
+            },
+          ],
+        },
+      }),
+    ])
+    const [card] = await getPublishedProducts()
+    expect(card.coverUrl).toBe(
+      'https://res.test/c_limit,w_1200/f_auto,q_auto/amplifica/products/p1/cover/0b6f1c2e-3a4d-4e5f-8a9b-1c2d3e4f5a6b',
+    )
   })
 
   test('sem arquivo de capa a capa é undefined', async () => {
@@ -229,6 +276,23 @@ describe('getPublishedProductDetail', () => {
     expect(
       findFirst.mock.calls[0][0].select.seller.select._count.select.products.where,
     ).toEqual({ status: 'PUBLISHED' })
+  })
+
+  test('a foto do produtor vem da imagem da conta; sem foto fica indefinida', async () => {
+    const base = detailRow().seller
+    findFirst.mockResolvedValue(
+      detailRow({
+        seller: { ...base, user: { image: 'https://res.cloudinary.com/x.jpg' } },
+      }),
+    )
+    expect((await getPublishedProductDetail('plexi'))?.seller.avatarUrl).toBe(
+      'https://res.cloudinary.com/x.jpg',
+    )
+
+    findFirst.mockResolvedValue(
+      detailRow({ seller: { ...base, avatarKey: null, user: { image: null } } }),
+    )
+    expect((await getPublishedProductDetail('plexi'))?.seller.avatarUrl).toBeUndefined()
   })
 
   test('quebra a descrição em parágrafos e lê includes da versão no ar', async () => {
@@ -347,6 +411,15 @@ describe('getPublishedProductDetail', () => {
     })
     expect(detail?.coverUrl).toBe('https://cdn.test/covers/a.webp')
     expect(detail?.founder).toBe(true)
+  })
+
+  test('firmware informado vai para as specs; em branco fica undefined', async () => {
+    findFirst.mockResolvedValue(detailRow({ firmware: '3.80' }))
+    expect((await getPublishedProductDetail('plexi'))?.specs.firmware).toBe('3.80')
+    findFirst.mockResolvedValue(detailRow({ firmware: null }))
+    expect((await getPublishedProductDetail('plexi'))?.specs.firmware).toBeUndefined()
+    findFirst.mockResolvedValue(detailRow({ firmware: '   ' }))
+    expect((await getPublishedProductDetail('plexi'))?.specs.firmware).toBeUndefined()
   })
 
   test('sem entregável: files e format ficam undefined', async () => {

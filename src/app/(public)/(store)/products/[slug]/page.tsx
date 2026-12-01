@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { BuyPanel } from '@/components/product/BuyPanel'
+import { ClaimFreeButton } from '@/components/product/ClaimFreeButton'
 import { FounderSeal } from '@/components/product/FounderSeal'
 import { ProductCard } from '@/components/product/ProductCard'
 import { ProductReviews } from '@/components/product/ProductReviews'
@@ -14,6 +15,7 @@ import { SELLER_RULES } from '@/components/seller/sellerEarnings'
 import { buttonVariants } from '@/components/ui/button'
 import { getSession } from '@/lib/auth'
 import { cn, formatCurrency } from '@/lib/utils'
+import { type CatalogType, catalogHref } from '@/schemas/catalogSchema'
 import { getMyReviewState } from '@/server/queries/productReviewQueries'
 import {
   getPublishedProductDetail,
@@ -55,6 +57,11 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
   ])
   const free = product.priceCents === 0
   const kind = tCard(`kind.${product.kind}`)
+  const listing = { sort: 'recent', page: 1 } as const
+  const typeHref = catalogHref(listing, {
+    type: product.kind.toLowerCase() as CatalogType,
+  })
+  const deviceHref = catalogHref(listing, { device: product.deviceSlug })
 
   const perks = [
     t('buy.instant'),
@@ -63,7 +70,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
   ]
   const specs = [
     { key: 'device', value: product.specs.device },
-    { key: 'firmware', value: product.specs.firmware ?? t('specs.bySeller') },
+    { key: 'firmware', value: product.specs.firmware },
     { key: 'files', value: product.specs.files },
     { key: 'format', value: product.specs.format },
   ].filter((spec): spec is { key: string; value: string } => Boolean(spec.value))
@@ -78,17 +85,21 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
           <nav aria-label={t('breadcrumb')}>
             <ol className="flex flex-wrap items-center gap-2 text-xs leading-4 font-semibold tracking-[0.16em] text-celeste uppercase">
               <li>
-                <Link href="/products" className="rounded-sm hover:text-white">
-                  {t('presets')}
+                <Link href={typeHref} className="rounded-sm hover:text-white">
+                  {kind}
                 </Link>
               </li>
               <li aria-hidden>/</li>
-              <li>
-                <Link href="/products" className="rounded-sm hover:text-white">
-                  {product.brand}
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
+              {product.deviceSlug ? (
+                <>
+                  <li>
+                    <Link href={deviceHref} className="rounded-sm hover:text-white">
+                      {product.device}
+                    </Link>
+                  </li>
+                  <li aria-hidden>/</li>
+                </>
+              ) : null}
               <li aria-current="page" className="text-white">
                 {product.title}
               </li>
@@ -118,7 +129,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
             >
               <div className="flex flex-col gap-2.5">
                 <p className="type-eyebrow text-tinta">
-                  {product.device} · {kind}
+                  {[product.device, kind].filter(Boolean).join(' · ')}
                 </p>
                 <h1
                   id="produto-titulo"
@@ -146,7 +157,11 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
               </div>
 
               <BuyPanel
+                productId={product.id}
                 slug={product.slug}
+                title={product.title}
+                coverUrl={product.coverUrl}
+                signedIn={Boolean(session)}
                 priceCents={product.priceCents}
                 compareAtCents={product.compareAtCents}
                 discount={discount}
@@ -256,9 +271,11 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
         <div className={cn(wrap, 'flex flex-col gap-8 py-18 lg:py-28')}>
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="flex flex-col gap-3">
-              <p className="type-eyebrow text-azul dark:text-azul-claro">
-                {t('related.eyebrow', { brand: product.brand })}
-              </p>
+              {product.device ? (
+                <p className="type-eyebrow text-azul dark:text-azul-claro">
+                  {t('related.eyebrow', { device: product.device })}
+                </p>
+              ) : null}
               <h2 id="relacionados-titulo" className={h2Class}>
                 {t('related.title')}
               </h2>
@@ -293,12 +310,23 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
             {free ? tCard('free') : formatCurrency(product.priceCents, { locale })}
           </span>
         </div>
-        <Link
-          href={`/checkout?produto=${product.slug}`}
-          className={cn(buttonVariants({ size: 'pill' }), 'h-12 px-6')}
-        >
-          {free ? tCard('download') : tCard('buy')}
-        </Link>
+        {free ? (
+          <ClaimFreeButton
+            slug={product.slug}
+            returnTo={`/products/${product.slug}`}
+            size="pill"
+            className="h-12 px-6"
+          >
+            {tCard('download')}
+          </ClaimFreeButton>
+        ) : (
+          <Link
+            href={`/checkout?produto=${product.slug}`}
+            className={cn(buttonVariants({ size: 'pill' }), 'h-12 px-6')}
+          >
+            {tCard('buy')}
+          </Link>
+        )}
       </div>
     </div>
   )

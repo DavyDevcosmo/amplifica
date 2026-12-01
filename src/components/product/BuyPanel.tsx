@@ -1,27 +1,37 @@
 'use client'
 
 import { CheckIcon } from 'lucide-react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { useState, useTransition } from 'react'
-import { startCheckoutAction } from '@/actions/checkoutActions'
+import { ClaimFreeButton } from '@/components/product/ClaimFreeButton'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+import { useBuyNow } from '@/hooks/useBuyNow'
+import { useCart } from '@/hooks/useCart'
 import { cn, formatCurrency } from '@/lib/utils'
 
 // Preço e ações de compra, dentro do painel branco da página de produto (as
 // cores são fixas: o painel é branco nos dois temas). "Comprar agora" cria o
 // pedido e já abre o pagamento da Stripe, sem passar por tela de confirmação;
-// sem login, leva ao login e volta para este produto. Produto grátis segue
-// para o checkout. "Adicionar ao carrinho" ainda só alterna o estado visual.
+// sem login, leva ao login e volta para este produto. Produto grátis libera
+// o download direto (sem Stripe) e leva a "Minhas compras". "Adicionar ao carrinho" guarda o produto no carrinho local
+// (rascunho; o preço é conferido no servidor ao pagar) e, sem login, leva ao
+// login e volta para este produto.
 export function BuyPanel({
+  productId,
   slug,
+  title,
+  coverUrl,
+  signedIn,
   priceCents,
   compareAtCents,
   discount,
 }: {
+  productId: string
   slug: string
+  title: string
+  coverUrl?: string
+  signedIn: boolean
   priceCents: number
   compareAtCents?: number
   discount: number
@@ -31,28 +41,17 @@ export function BuyPanel({
   const locale = useLocale()
   const tCheckout = useTranslations('checkout')
   const router = useRouter()
-  const [inCart, setInCart] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [redirecting, setRedirecting] = useState(false)
-  const [isPending, startTransition] = useTransition()
-  const busy = isPending || redirecting
+  const { has, toggle } = useCart()
+  const inCart = has(productId)
+  const { buy, busy, error } = useBuyNow(slug, `/products/${slug}`)
   const free = priceCents === 0
 
-  function buyNow() {
-    setError(null)
-    startTransition(async () => {
-      const result = await startCheckoutAction({ items: [{ productSlug: slug }] })
-      if (!result.success) {
-        if (result.code === 'SESSION_EXPIRED') {
-          router.push(`/login?callbackUrl=${encodeURIComponent(`/products/${slug}`)}`)
-          return
-        }
-        setError(result.error)
-        return
-      }
-      setRedirecting(true)
-      window.location.assign(result.data.url)
-    })
+  function handleCart() {
+    if (!signedIn) {
+      router.push(`/login?callbackUrl=${encodeURIComponent(`/products/${slug}`)}`)
+      return
+    }
+    toggle({ id: productId, slug, title, priceCents, coverUrl })
   }
 
   return (
@@ -80,21 +79,20 @@ export function BuyPanel({
       </div>
 
       {free ? (
-        <Link
-          href={`/checkout?produto=${slug}`}
-          className={cn(
-            buttonVariants({ size: 'pill-lg' }),
-            'w-full text-sm tracking-[0.14em]',
-          )}
+        <ClaimFreeButton
+          slug={slug}
+          returnTo={`/products/${slug}`}
+          size="pill-lg"
+          className="w-full text-sm tracking-[0.14em]"
         >
           {t('buy.downloadFree')}
-        </Link>
+        </ClaimFreeButton>
       ) : (
         <Button
           type="button"
           size="pill-lg"
           disabled={busy}
-          onClick={buyNow}
+          onClick={buy}
           className="w-full text-sm tracking-[0.14em]"
         >
           {busy ? <Spinner aria-hidden /> : null}
@@ -110,7 +108,7 @@ export function BuyPanel({
         <button
           type="button"
           aria-pressed={inCart}
-          onClick={() => setInCart((value) => !value)}
+          onClick={handleCart}
           className={cn(
             buttonVariants({ variant: 'outline-strong', size: 'pill-lg' }),
             'h-13 w-full border-marinho/35 text-marinho hover:bg-marinho/5',
