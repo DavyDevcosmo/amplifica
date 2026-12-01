@@ -12,6 +12,9 @@ const db = {
 
 vi.mock('@/lib/prisma', () => ({ prisma: db }))
 
+const notifyRevisionDecision = vi.fn()
+vi.mock('@/server/services/reviewEmailService', () => ({ notifyRevisionDecision }))
+
 const {
   RevisionAlreadyReviewedError,
   RevisionNotFoundError,
@@ -34,6 +37,7 @@ function revisionRow(productOverrides: Record<string, unknown> = {}) {
     kinds: ['IR', 'PRESET'],
     priceCents: 2990,
     compatibility: ['KEMPER'],
+    firmware: '3.80',
     inspiredBy: 'Marshall 1959',
     product: {
       id: 'p1',
@@ -42,7 +46,7 @@ function revisionRow(productOverrides: Record<string, unknown> = {}) {
       priceCents: 1990,
       liveRevisionId: null,
       publishedAt: null,
-      seller: { userId: 'vendedor-user' },
+      seller: { userId: 'vendedor-user', user: { email: 'produtor@example.com' } },
       ...productOverrides,
     },
   }
@@ -63,6 +67,7 @@ describe('revisionToProductData', () => {
       productType: 'IR',
       priceCents: 2990,
       compatibility: ['KEMPER'],
+      firmware: '3.80',
       inspiredBy: 'Marshall 1959',
     })
   })
@@ -101,6 +106,7 @@ describe('approveRevision', () => {
       productRevision.updateMany,
       product.update,
       notification.create,
+      notifyRevisionDecision,
     ]) {
       fn.mockReset()
     }
@@ -136,6 +142,15 @@ describe('approveRevision', () => {
     expect(notification.create).toHaveBeenCalledWith({
       data: { userId: 'vendedor-user', type: 'PRODUCT_APPROVED', productId: 'p1' },
     })
+    expect(notifyRevisionDecision).toHaveBeenCalledTimes(1)
+    expect(notifyRevisionDecision).toHaveBeenCalledWith(
+      expect.objectContaining({
+        decision: 'APPROVED',
+        to: 'produtor@example.com',
+        productSlug: 'plexi-68-abc123',
+        productTitle: 'Plexi 68',
+      }),
+    )
   })
 
   test('edição de produto publicado: troca a versão no ar e mantém a data de publicação', async () => {
@@ -163,6 +178,7 @@ describe('approveRevision', () => {
     )
     expect(product.update).not.toHaveBeenCalled()
     expect(notification.create).not.toHaveBeenCalled()
+    expect(notifyRevisionDecision).not.toHaveBeenCalled()
   })
 
   test('versão inexistente: RevisionNotFoundError', async () => {
@@ -183,6 +199,7 @@ describe('rejectRevision', () => {
       productRevision.updateMany,
       product.update,
       notification.create,
+      notifyRevisionDecision,
     ]) {
       fn.mockReset()
     }
@@ -210,6 +227,14 @@ describe('rejectRevision', () => {
     expect(notification.create).toHaveBeenCalledWith({
       data: { userId: 'vendedor-user', type: 'PRODUCT_REJECTED', productId: 'p1' },
     })
+    expect(notifyRevisionDecision).toHaveBeenCalledWith(
+      expect.objectContaining({
+        decision: 'REJECTED',
+        reason: 'Falta a prévia de áudio do pack.',
+        stillLive: false,
+        to: 'produtor@example.com',
+      }),
+    )
   })
 
   test('edição de produto publicado: o produto continua no ar com a versão antiga', async () => {
@@ -225,6 +250,9 @@ describe('rejectRevision', () => {
 
     expect(product.update).not.toHaveBeenCalled()
     expect(notification.create).toHaveBeenCalled()
+    expect(notifyRevisionDecision).toHaveBeenCalledWith(
+      expect.objectContaining({ decision: 'REJECTED', stillLive: true }),
+    )
   })
 
   test('versão já analisada: erro sem gravar o produto nem o aviso', async () => {
@@ -236,5 +264,6 @@ describe('rejectRevision', () => {
     ).rejects.toBeInstanceOf(RevisionAlreadyReviewedError)
     expect(product.update).not.toHaveBeenCalled()
     expect(notification.create).not.toHaveBeenCalled()
+    expect(notifyRevisionDecision).not.toHaveBeenCalled()
   })
 })

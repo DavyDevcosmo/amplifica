@@ -2,6 +2,7 @@ import 'server-only'
 import type { Prisma } from '@/generated/prisma/client'
 import type { Device, ProductType } from '@/generated/prisma/enums'
 import { prisma } from '@/lib/prisma'
+import { notifyRevisionDecision } from '@/server/services/reviewEmailService'
 
 // ---------------------------------------------------------------------------
 // Erros de domínio (a action traduz para mensagem)
@@ -33,6 +34,7 @@ export type ApprovedRevisionSource = {
   kinds: ProductType[]
   priceCents: number | null
   compatibility: Device[]
+  firmware: string | null
   inspiredBy: string | null
 }
 
@@ -57,6 +59,7 @@ export function revisionToProductData(
     productType: revision.kinds[0] ?? current.productType,
     priceCents: revision.priceCents ?? current.priceCents,
     compatibility: revision.compatibility,
+    firmware: revision.firmware,
     inspiredBy: revision.inspiredBy,
   } satisfies Prisma.ProductUpdateInput
 }
@@ -76,15 +79,17 @@ async function findRevision(tx: Prisma.TransactionClient, revisionId: string) {
       kinds: true,
       priceCents: true,
       compatibility: true,
+      firmware: true,
       inspiredBy: true,
       product: {
         select: {
           id: true,
+          slug: true,
           productType: true,
           priceCents: true,
           liveRevisionId: true,
           publishedAt: true,
-          seller: { select: { userId: true } },
+          seller: { select: { userId: true, user: { select: { email: true } } } },
         },
       },
     },
@@ -112,7 +117,7 @@ export async function approveRevision(
   adminId: string,
   revisionId: string,
 ): Promise<{ productId: string }> {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const revision = await findRevision(tx, revisionId)
     const now = new Date()
     await decide(tx, revisionId, {
@@ -140,8 +145,21 @@ export async function approveRevision(
         productId: product.id,
       },
     })
-    return { productId: product.id }
+    return {
+      productId: product.id,
+      email: {
+        to: product.seller.user.email,
+        productTitle: revision.title,
+        productSlug: product.slug,
+        productId: product.id,
+        decision: 'APPROVED' as const,
+        stillLive: false,
+      },
+    }
   })
+  // fora da transação: e-mail nunca sai para uma decisão desfeita
+  notifyRevisionDecision(result.email)
+  return { productId: result.productId }
 }
 
 /**
@@ -153,7 +171,7 @@ export async function rejectRevision(
   revisionId: string,
   reason: string,
 ): Promise<{ productId: string }> {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const revision = await findRevision(tx, revisionId)
     await decide(tx, revisionId, {
       status: 'REJECTED',
@@ -176,6 +194,19 @@ export async function rejectRevision(
         productId: product.id,
       },
     })
-    return { productId: product.id }
+    return {
+      productId: product.id,
+      email: {
+        to: product.seller.user.email,
+        productTitle: revision.title,
+        productSlug: product.slug,
+        productId: product.id,
+        decision: 'REJECTED' as const,
+        reason,
+        stillLive: product.liveRevisionId !== null,
+      },
+    }
   })
+  notifyRevisionDecision(result.email)
+  return { productId: result.productId }
 }
