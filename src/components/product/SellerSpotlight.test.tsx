@@ -64,12 +64,39 @@ describe('SellerSpotlight', () => {
       'https://instagram.com/davi',
     )
     expect(
-      screen.queryByRole('img', { name: 'Vendedor fundador' }),
+      screen.queryByRole('img', { name: 'Produtor fundador' }),
     ).not.toBeInTheDocument()
     view.unmount()
 
     await renderSpotlight(SELLER, true)
-    expect(screen.getByRole('img', { name: 'Vendedor fundador' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Produtor fundador' })).toBeInTheDocument()
+  })
+
+  test('com avatarUrl mostra a foto do produtor, sem o texto "[Foto]"', async () => {
+    const view = await renderSpotlight({
+      ...SELLER,
+      avatarUrl: 'https://res.cloudinary.com/davi.jpg',
+    })
+
+    expect(view.container.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://res.cloudinary.com/davi.jpg',
+    )
+    expect(screen.queryByText('[Foto]')).not.toBeInTheDocument()
+  })
+
+  test('sem avatarUrl mostra as iniciais do produtor', async () => {
+    const view = await renderSpotlight()
+
+    expect(view.container.querySelector('img')).toBeNull()
+    expect(screen.getByText('DT')).toBeInTheDocument()
+    expect(screen.queryByText('[Foto]')).not.toBeInTheDocument()
+  })
+
+  test('sem pedaleiras a linha de dados não termina em "·"', async () => {
+    await renderSpotlight({ ...SELLER, devices: '' })
+
+    expect(screen.getByText('Na Amplifica desde 2025 · 12 packs')).toBeInTheDocument()
   })
 
   test('sem redes sociais não mostra a lista', async () => {

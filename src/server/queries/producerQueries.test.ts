@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 const findMany = vi.fn()
 const findFirst = vi.fn()
-const flags = { r2Enabled: true }
+const flags = { r2Enabled: true, cloudinaryEnabled: true }
 
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/prisma', () => ({
@@ -13,6 +13,12 @@ vi.mock('@/lib/env', () => ({
   get r2Enabled() {
     return flags.r2Enabled
   },
+  get cloudinaryEnabled() {
+    return flags.cloudinaryEnabled
+  },
+}))
+vi.mock('@/lib/cloudinary', () => ({
+  cloudinaryUrl: (id: string, t: string) => `https://res.test/${t}/${id}`,
 }))
 vi.mock('@/lib/r2', () => ({
   publicUrlFor: (key: string) => `https://cdn.test/${key}`,
@@ -206,6 +212,7 @@ describe('getPublicProducerProfile', () => {
         slug: 'plexi',
         device: 'LINE 6 HELIX',
         brand: 'LINE 6',
+        deviceSlug: 'helix',
         kind: 'PRESET',
         title: 'Plexi 68',
         description: 'Curta',
@@ -282,6 +289,14 @@ describe('getPublicProducerProfile', () => {
   test('sem foto da conta e sem avatarKey o avatar é undefined', async () => {
     findFirst.mockResolvedValue(profileRow({ avatarKey: null }))
     expect((await getPublicProducerProfile('davi'))?.avatarUrl).toBeUndefined()
+  })
+
+  test('capa no Cloudinary sai com a variante sellerCover', async () => {
+    const id = 'amplifica/seller-covers/s1/0b6f1c2e-3a4d-4e5f-8a9b-1c2d3e4f5a6b'
+    findFirst.mockResolvedValue(profileRow({ coverKey: id }))
+    expect((await getPublicProducerProfile('davi'))?.coverUrl).toBe(
+      `https://res.test/c_fill,g_auto,w_2400,h_750/f_auto,q_auto/${id}`,
+    )
   })
 
   test('sem coverKey a capa é undefined', async () => {

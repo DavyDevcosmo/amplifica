@@ -2,6 +2,7 @@ import { ArrowRightIcon } from 'lucide-react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { SOCIAL_NETWORKS } from '@/components/layout/SocialIcons'
+import { ProducerAvatar } from '@/components/producer/ProducerAvatar'
 import { FounderSeal } from '@/components/product/FounderSeal'
 import type { ProductSeller } from '@/components/product/productTypes'
 import { buttonVariants } from '@/components/ui/button'
@@ -26,9 +27,13 @@ export async function SellerSpotlight({
         aria-labelledby="vendedor-titulo"
         className="mx-auto grid max-w-340 items-center gap-x-10 gap-y-6 px-4 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:px-8"
       >
-        {/* Placeholder até o perfil de vendedor ter foto. */}
-        <div className="relative grid size-24 place-items-center rounded-full border-2 border-celeste bg-noite-3 text-xs tracking-[0.08em] text-celeste lg:size-35">
-          <span aria-hidden>{t('photo')}</span>
+        <div className="relative size-24 lg:size-35">
+          <ProducerAvatar
+            name={seller.name}
+            url={seller.avatarUrl}
+            className="size-full border-2 border-celeste"
+            initialsClassName="text-3xl lg:text-5xl"
+          />
           {founder && (
             <FounderSeal
               label={tCard('founder')}
@@ -51,11 +56,13 @@ export async function SellerSpotlight({
             </Link>
           </h2>
           <p className="text-[0.8125rem] leading-[1.125rem] font-semibold tracking-[0.12em] text-areia uppercase">
-            {t('meta', {
-              year: seller.since,
-              count: seller.packCount,
-              devices: seller.devices,
-            })}
+            {seller.devices
+              ? t('meta', {
+                  year: seller.since,
+                  count: seller.packCount,
+                  devices: seller.devices,
+                })
+              : t('metaNoDevices', { year: seller.since, count: seller.packCount })}
           </p>
           <p className="max-w-[62ch] text-base leading-[1.625rem] text-gelo">
             {seller.bio}

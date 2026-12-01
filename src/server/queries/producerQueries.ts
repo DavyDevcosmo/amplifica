@@ -1,9 +1,9 @@
 import 'server-only'
 import type { ProductCardData, ProductSeller } from '@/components/product/productTypes'
-import { r2Enabled } from '@/lib/env'
+import { imageUrlFor } from '@/lib/images'
 import { prisma } from '@/lib/prisma'
-import { publicUrlFor } from '@/lib/r2'
 import {
+  avatarUrlOf,
   cardSelect,
   LIVE_PRODUCT,
   socialLinks,
@@ -34,16 +34,6 @@ export type ProducerProfile = ProducerCardData & {
 const LIVE_COUNT = {
   where: { status: 'PUBLISHED', liveRevisionId: { not: null } },
 } as const
-
-// A foto do produtor é a da conta (`user.image`, enviada em /seller/profile ou
-// vinda do Google). `avatarKey` do perfil fica como reserva para dados antigos.
-function avatarUrlOf(row: {
-  avatarKey: string | null
-  user: { image: string | null }
-}): string | undefined {
-  if (row.user.image) return row.user.image
-  return r2Enabled && row.avatarKey ? publicUrlFor(row.avatarKey) : undefined
-}
 
 /** Todos os produtores com produto publicado, do que tem mais produtos ao que tem menos. */
 export async function getPublicProducers(): Promise<ProducerCardData[]> {
@@ -104,7 +94,7 @@ export async function getPublicProducerProfile(
     slug: row.slug,
     name: row.displayName,
     avatarUrl: avatarUrlOf(row),
-    coverUrl: r2Enabled && row.coverKey ? publicUrlFor(row.coverKey) : undefined,
+    coverUrl: imageUrlFor(row.coverKey, 'sellerCover'),
     productCount: row.products.length,
     bio: row.bio ?? '',
     city: row.city ?? '',
