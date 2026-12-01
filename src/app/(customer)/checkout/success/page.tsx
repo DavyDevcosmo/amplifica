@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
+import { ClearPurchasedFromCart } from '@/components/cart/ClearPurchasedFromCart'
 import { PaymentStatusPoller } from '@/components/checkout/PaymentStatusPoller'
 import { buttonVariants } from '@/components/ui/button'
 import { requireUser } from '@/lib/auth'
@@ -61,6 +62,10 @@ export default async function CheckoutSuccessPage({
               ))}
             </ul>
           </div>
+        ) : null}
+
+        {result && view === 'paid' ? (
+          <ClearPurchasedFromCart slugs={result.slugs} />
         ) : null}
 
         {view === 'pending' ? <PaymentStatusPoller /> : null}

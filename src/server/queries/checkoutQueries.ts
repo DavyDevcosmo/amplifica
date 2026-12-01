@@ -18,6 +18,7 @@ export type CheckoutResult = {
   status: OrderStatus
   totalCents: number
   titles: string[]
+  slugs: string[]
 }
 
 /** Pedido do comprador pela sessão de pagamento (página de sucesso). */
@@ -30,7 +31,7 @@ export async function getCheckoutResult(
     select: {
       status: true,
       totalCents: true,
-      items: { select: { product: { select: { title: true } } } },
+      items: { select: { product: { select: { title: true, slug: true } } } },
     },
   })
   if (!order) return null
@@ -38,5 +39,6 @@ export async function getCheckoutResult(
     status: order.status,
     totalCents: order.totalCents,
     titles: order.items.map((item) => item.product.title),
+    slugs: order.items.map((item) => item.product.slug),
   }
 }
