@@ -28,6 +28,7 @@
   "youtubeInvalid": "Use um link do YouTube.",
   "tooManyStyles": "Escolha no máximo 3 estilos.",
   "kindsRequired": "Escolha o tipo do produto.",
+  "deviceRequired": "Escolha ao menos uma pedaleira ou plugin.",
   "kindOtherRequired": "Descreva o tipo do produto.",
   "titleTooShort": "Use pelo menos 3 caracteres no nome.",
   "shortDescriptionTooShort": "Use pelo menos 10 caracteres na descrição curta.",
@@ -66,6 +67,12 @@
     "ALREADY_OWNED": "Você já tem este produto.",
     "FREE": "Este produto é grátis e não passa pelo pagamento.",
     "SELLER_UNAVAILABLE": "Este produto não está disponível para compra no momento."
+  },
+  "freeClaim": {
+    "NOT_FOUND": "Não encontramos este produto. Ele pode ter saído do ar.",
+    "OWN_PRODUCT": "Este produto é seu, então você não precisa baixá-lo por aqui.",
+    "NOT_FREE": "Este produto não é grátis. Compre-o para ter acesso.",
+    "failed": "Não foi possível liberar o download. Tente de novo."
   },
   "reviewRatingRequired": "Escolha uma nota de 1 a 5 estrelas.",
   "reviewTextTooShort": "Escreva a avaliação com pelo menos 10 caracteres.",

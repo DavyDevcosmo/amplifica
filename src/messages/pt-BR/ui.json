@@ -26,16 +26,16 @@
     "account": "Minha conta",
     "pedalboards": "Pedaleiras",
     "howItWorks": "Como funciona",
-    "becomeSeller": "Seja vendedor",
-    "sellerDashboard": "Painel do vendedor",
+    "becomeSeller": "Seja produtor",
+    "sellerDashboard": "Painel do produtor",
     "search": "Buscar",
     "explore": "Explorar",
     "producers": "Produtores",
     "becomeProducer": "Vire produtor",
     "cart": "Carrinho",
     "cartCount": "Carrinho, {count, plural, =0 {vazio} one {# item} other {# itens}}",
-    "searchLabel": "Buscar presets, IRs e vendedores",
-    "searchPlaceholder": "Buscar presets, IRs, amplificadores e vendedores",
+    "searchLabel": "Buscar presets, IRs e produtores",
+    "searchPlaceholder": "Buscar presets, IRs, amplificadores e produtores",
     "searchSubmit": "Pesquisar",
     "myPurchases": "Minhas compras",
     "producerPanel": "Painel do produtor"
@@ -56,17 +56,9 @@
     "terms": "Termos de uso",
     "privacy": "Privacidade",
     "tagline": "Marketplace de presets, IRs e captures para pedaleiras.",
-    "instagram": "Instagram",
-    "youtube": "YouTube",
     "company": "Amplifica",
     "help": "Ajuda",
-    "legal": "Legal",
-    "about": "Sobre",
-    "contact": "Contato",
     "howItWorks": "Como funciona",
-    "refunds": "Reembolsos",
-    "helpCenter": "Central de ajuda",
-    "refundPolicy": "Política de reembolso",
     "legalLine": "© 2026 Amplifica",
     "stripe": "Pagamentos processados pela Stripe"
   },
@@ -231,14 +223,15 @@
     "buyLabel": "Comprar {title}",
     "downloadLabel": "Baixar {title}",
     "free": "Grátis",
-    "founder": "Vendedor fundador",
+    "founder": "Produtor fundador",
     "kind": {
       "PRESET": "Preset",
       "IR": "IR",
       "CAPTURE": "Capture"
     },
     "by": "por {seller}",
-    "byPrefix": "por"
+    "byPrefix": "por",
+    "producer": "Produtor"
   },
   "home": {
     "hero": {
@@ -266,18 +259,18 @@
       "subtitle": "Ouça a prévia direto no card.",
       "seeAll": "Ver mais",
       "noneTitle": "Ainda não há produtos publicados",
-      "noneText": "Os primeiros presets, IRs e captures aparecem aqui assim que os vendedores publicarem e forem aprovados.",
+      "noneText": "Os primeiros presets, IRs e captures aparecem aqui assim que os produtores publicarem e forem aprovados.",
       "noneAction": "Quero vender"
     },
     "sellBand": {
       "title": "Venda seus presets",
-      "text": "Publique presets, IRs e tone match criados por você. Publicar é grátis e não pede dado bancário: ele só é pedido quando você ativa as vendas.",
+      "text": "Publique presets, IRs e captures criados por você. Publicar é grátis: você só conecta sua conta Stripe antes de enviar o primeiro produto.",
       "start": "Começar a vender",
       "how": "Como funciona",
       "commissionLabel": "Comissão",
-      "commissionText": "{percent}% por venda. Sem mensalidade.",
+      "commissionText": "{percent, number}% por venda. Sem mensalidade.",
       "founderLabel": "Fundador",
-      "founderText": "Vendedor fundador paga 0% nas {count} primeiras vendas, por {days} dias a partir do lançamento.",
+      "founderText": "Produtor fundador paga 0% nas {count} primeiras vendas, por {days} dias a partir do lançamento.",
       "payoutLabel": "Recebimento",
       "payoutText": "O saldo de cada venda libera para saque em {days} dias."
     }
@@ -327,7 +320,7 @@
       "instant": "Download logo após o pagamento",
       "refund": "Reembolso em até {days} dias",
       "byPrefix": "por",
-      "specsInfo": "Modelo e firmware informados pelo vendedor"
+      "specsInfo": "Compatibilidade informada pelo produtor"
     },
     "video": {
       "title": "Veja tocando",
@@ -335,8 +328,8 @@
     },
     "seller": {
       "eyebrow": "Quem criou este pack",
-      "photo": "[Foto]",
       "meta": "Na Amplifica desde {year} · {count} packs · {devices}",
+      "metaNoDevices": "Na Amplifica desde {year} · {count} packs",
       "social": "Redes sociais de {name}",
       "seeAll": "Ver os {count} packs",
       "tiktok": "TikTok",
@@ -345,20 +338,19 @@
     "related": {
       "title": "Você também vai gostar",
       "seeAll": "Ver todos",
-      "eyebrow": "Para a sua {brand}"
+      "eyebrow": "Para a sua {device}"
     },
     "specs": {
       "label": "Ficha técnica",
       "device": "Pedaleira",
       "firmware": "Firmware",
       "files": "Arquivos",
-      "format": "Formato",
-      "bySeller": "Informado pelo vendedor"
+      "format": "Formato"
     }
   },
   "sell": {
     "hero": {
-      "eyebrow": "Seja vendedor",
+      "eyebrow": "Seja produtor",
       "title": "Seus presets têm valor.",
       "titleAccent": "Transforme seu som em renda.",
       "lead": "Venda seus presets, IRs e captures numa loja feita para músicos. Sem criar site, sem mensalidade.",
@@ -376,7 +368,7 @@
       "eyebrow": "Como funciona",
       "title": "Comece a vender em 3 passos",
       "accountTitle": "Crie sua conta",
-      "accountText": "Cadastro gratuito, como vendedor.",
+      "accountText": "Cadastro gratuito, como produtor.",
       "publishTitle": "Publique",
       "publishText": "Suba os arquivos, grave a prévia em áudio e defina o preço.",
       "sellTitle": "Venda",
@@ -398,13 +390,13 @@
     },
     "founder": {
       "eyebrow": "Programa Fundador · pré-lançamento",
-      "title": "Seja um dos primeiros vendedores do Amplifica",
+      "title": "Seja um dos primeiros produtores do Amplifica",
       "text": "Quem entra antes do lançamento ganha condições que não voltam depois.",
       "badge": "Selo exclusivo de Fundador no perfil e nos produtos",
       "highlight": "Prioridade de destaque na home",
       "commission": "0% de comissão nas suas {count} primeiras vendas, até {days} dias após o lançamento",
       "note": "A taxa de processamento do pagamento continua sendo aplicada.",
-      "cta": "Quero ser vendedor fundador",
+      "cta": "Quero ser produtor fundador",
       "cardTitle": "Seu preset aqui",
       "cardText": "Exemplo de como o seu produto aparece na loja, com o selo de fundador."
     },
@@ -414,10 +406,10 @@
       "text": "Coloque o preço e quantas vendas você imagina por mês. A conta mostra o que sobra depois da comissão e do processamento.",
       "price": "Preço do preset",
       "sales": "Vendas no mês",
-      "founder": "Sou vendedor fundador (0% nas {count} primeiras vendas)",
+      "founder": "Sou produtor fundador (0% nas {count} primeiras vendas)",
       "gross": "Vendas brutas ({sales} × {price})",
-      "commission": "Comissão Amplifica ({percent}%)",
-      "commissionExempt": "Comissão Amplifica ({percent}%) · {exempt} isentas",
+      "commission": "Comissão Amplifica ({percent, number}%)",
+      "commissionExempt": "Comissão Amplifica ({percent, number}%) · {exempt} isentas",
       "processing": "Processamento do pagamento (estimado)",
       "net": "Você recebe (estimado)",
       "disclaimer": "Simulação com os valores que você escolheu, não é previsão de vendas. A taxa de processamento é estimada e varia com a forma de pagamento. Saldo disponível para saque {days} dias após cada venda."
@@ -430,7 +422,7 @@
       "siteQ": "Preciso ter um site próprio?",
       "siteA": "Não. Você ganha uma loja pronta dentro do Amplifica.",
       "costQ": "Quanto custa vender?",
-      "costA": "Não há mensalidade. A comissão é de {percent}% por venda, mais a taxa de processamento do pagamento.",
+      "costA": "Não há mensalidade. A comissão é de {percent, number}% por venda, mais a taxa de processamento do pagamento.",
       "priceQ": "Quem define o preço?",
       "priceA": "Você.",
       "payoutQ": "Quando posso sacar?",
@@ -466,7 +458,7 @@
   },
   "seller": {
     "nav": {
-      "label": "Área do vendedor",
+      "label": "Área do produtor",
       "dashboard": "Painel",
       "sales": "Vendas",
       "products": "Produtos",
@@ -479,26 +471,34 @@
       "sales": "Vendas",
       "products": "Meus produtos",
       "wallet": "Carteira",
-      "profile": "Perfil de vendedor",
+      "profile": "Perfil de produtor",
       "payouts": "Recebimentos"
     },
     "shell": {
       "openMenu": "Abrir menu",
       "closeMenu": "Fechar menu",
-      "homeLabel": "Amplifica, painel do vendedor",
-      "profileCard": "Seu perfil de vendedor",
-      "founder": "Vendedor fundador",
-      "seller": "Vendedor",
+      "homeLabel": "Amplifica, painel do produtor",
+      "profileCard": "Seu perfil de produtor",
+      "founder": "Produtor fundador",
+      "seller": "Produtor",
       "newProduct": "Novo produto",
       "backToStore": "Voltar para a loja",
-      "held": "{amount} retido"
+      "held": "{amount} retido",
+      "viewPublicPage": "Ver minha página"
+    },
+    "publicPage": {
+      "title": "Sua página",
+      "copy": "Copiar link",
+      "copied": "Link copiado",
+      "copyFailed": "Não deu para copiar. Selecione o endereço e copie.",
+      "open": "Abrir"
     },
     "becomeSeller": {
       "meta": "Comece a vender — Amplifica",
       "eyebrow": "Vender na Amplifica",
       "title": "Comece a vender",
       "lead": "Para publicar, você precisa estar conectado com a Stripe. É ela que cuida do seu cadastro e do recebimento.",
-      "displayName": "Nome de vendedor",
+      "displayName": "Nome de produtor",
       "displayNamePlaceholder": "Como seu nome aparece nos seus produtos",
       "bio": "Sobre você",
       "bioPlaceholder": "Conte sua história com o som, os timbres que você cria e o que quem compra vai encontrar.",
@@ -513,11 +513,11 @@
       "transferred": "Transferida"
     },
     "dashboard": {
-      "meta": "Painel do vendedor — Amplifica",
+      "meta": "Painel do produtor — Amplifica",
       "eyebrow": "Painel",
       "greeting": "Olá, {name}",
       "subtitleActive": "Resumo de {month} até hoje.",
-      "subtitleNew": "Bem-vindo à área do vendedor.",
+      "subtitleNew": "Bem-vindo à área do produtor.",
       "newProduct": "Novo produto",
       "banner": {
         "title": "Falta um passo para começar a vender",
@@ -529,7 +529,7 @@
         "lead": "Três passos e ele aparece para outros músicos.",
         "done": "Feito",
         "profile": {
-          "title": "Complete seu perfil de vendedor",
+          "title": "Complete seu perfil de produtor",
           "text": "Nome, foto e uma bio curta. É o que aparece em \"Quem criou este pack\".",
           "cta": "Editar perfil"
         },
@@ -540,7 +540,7 @@
         },
         "receiving": {
           "title": "Conecte o recebimento",
-          "text": "Feito na Stripe. Só é preciso para vender, não para publicar.",
+          "text": "Feito na Stripe. É preciso para publicar, inclusive produto grátis.",
           "cta": "Conectar"
         }
       },
@@ -560,9 +560,9 @@
       "founder": {
         "title": "Programa Fundador",
         "used": "<strong>{used} de {total}</strong> vendas sem comissão usadas",
-        "remainingWithDays": "{sales, plural, one {Falta # venda isenta} other {Faltam # vendas isentas}} e {days, plural, one {# dia} other {# dias}} de programa. Depois a comissão volta a ser de {percent}% por venda.",
-        "remaining": "{sales, plural, one {Falta # venda isenta} other {Faltam # vendas isentas}}. Depois a comissão volta a ser de {percent}% por venda.",
-        "ended": "O programa chegou ao fim. A comissão agora é de {percent}% por venda."
+        "remainingWithDays": "{sales, plural, one {Falta # venda isenta} other {Faltam # vendas isentas}} e {days, plural, one {# dia} other {# dias}} de programa. Depois a comissão volta a ser de {percent, number}% por venda.",
+        "remaining": "{sales, plural, one {Falta # venda isenta} other {Faltam # vendas isentas}}. Depois a comissão volta a ser de {percent, number}% por venda.",
+        "ended": "O programa chegou ao fim. A comissão agora é de {percent, number}% por venda."
       },
       "chart": {
         "title": "Vendas em {month}",
@@ -583,7 +583,7 @@
       }
     },
     "sales": {
-      "meta": "Vendas do vendedor — Amplifica",
+      "meta": "Vendas do produtor — Amplifica",
       "eyebrow": "Vendas",
       "month": {
         "group": "Escolher o mês",
@@ -640,7 +640,7 @@
       }
     },
     "wallet": {
-      "meta": "Carteira do vendedor — Amplifica",
+      "meta": "Carteira do produtor — Amplifica",
       "eyebrow": "Carteira",
       "title": "Seu dinheiro",
       "lead": "Cada venda fica retida por 30 dias, o tempo do prazo de reembolso e da conferência do pagamento. Depois disso o valor fica disponível para saque.",
@@ -851,6 +851,12 @@
         "includeRemove": "Remover {item}"
       },
       "classification": {
+        "deviceTitle": "Pedaleira ou plugin",
+        "deviceText": "Onde o comprador usa este produto. Escolha até 5.",
+        "deviceOther": "Outra",
+        "firmware": "Firmware",
+        "firmwarePlaceholder": "Ex.: 3.80",
+        "firmwareHelp": "A versão em que você testou. Deixe em branco se não se aplica.",
         "styleTitle": "Estilo",
         "styleText": "Até 3 estilos em que o som funciona melhor.",
         "styleCount": "{count} de {max}",
@@ -909,11 +915,11 @@
         "free": "Produto gratuito",
         "breakdown": "Quanto você recebe",
         "gross": "Preço",
-        "commission": "Comissão Amplifica ({percent}%)",
+        "commission": "Comissão Amplifica ({percent, number}%)",
         "processing": "Taxa da Stripe (estimada)",
         "net": "Você recebe por venda",
         "deduction": "− {amount}",
-        "founder": "Como vendedor fundador, {count, plural, =0 {nas suas vendas isentas restantes} one {na sua # venda isenta restante} other {nas suas # vendas isentas restantes}} você recebe {amount} por venda."
+        "founder": "Como produtor fundador, {count, plural, =0 {nas suas vendas isentas restantes} one {na sua # venda isenta restante} other {nas suas # vendas isentas restantes}} você recebe {amount} por venda."
       },
       "review": {
         "title": "Revise antes de enviar",
@@ -928,7 +934,7 @@
         "filesValue": "{count, plural, =0 {Nenhum arquivo do pack} one {# arquivo do pack} other {# arquivos do pack}} · {preview, select, yes {com prévia em áudio} other {sem prévia}}",
         "priceValue": "{price} (você recebe {net})",
         "free": "Gratuito",
-        "suggestions": "Você sugeriu itens novos: {items}. Eles já aparecem no seu produto e vão para a revisão da equipe; se aprovados, viram opção para todos os vendedores."
+        "suggestions": "Você sugeriu itens novos: {items}. Eles já aparecem no seu produto e vão para a revisão da equipe; se aprovados, viram opção para todos os produtores."
       },
       "preview": {
         "region": "Prévia na loja",
@@ -942,6 +948,7 @@
       "checklist": {
         "title": "Antes de enviar",
         "basics": "Tipo, nome e descrição",
+        "device": "Pedaleira ou plugin escolhido",
         "files": "Arquivos do pack enviados",
         "price": "Preço a partir de R$ 10,00",
         "priceFree": "Produto gratuito",
@@ -950,6 +957,7 @@
       },
       "missing": {
         "basics": "tipo, nome e descrição",
+        "device": "pedaleira ou plugin",
         "files": "arquivos do pack enviados",
         "price": "preço a partir de R$ 10,00"
       }
@@ -972,7 +980,7 @@
       },
       "identity": {
         "title": "Quem é você",
-        "displayName": "Nome de vendedor",
+        "displayName": "Nome de produtor",
         "displayNameHelp": "Seu nome ou nome artístico. Aparece em todos os seus produtos.",
         "bio": "Sobre você",
         "bioHelp": "{count} de 400 caracteres. Conte há quanto tempo toca, onde usa seus presets e como testa.",
@@ -1023,7 +1031,7 @@
       "subtitle": "O mais antigo primeiro. Abra cada envio e confira o material antes de decidir.",
       "count": "{count, plural, =0 {Nenhum envio} one {# envio esperando} other {# envios esperando}}",
       "emptyTitle": "Nada esperando análise",
-      "emptyText": "Quando um vendedor enviar um produto ou uma edição, ele aparece aqui.",
+      "emptyText": "Quando um produtor enviar um produto ou uma edição, ele aparece aqui.",
       "newProduct": "Produto novo",
       "edit": "Edição · versão {version}",
       "submitted": "Enviado em {date}, {time}",
@@ -1035,7 +1043,7 @@
       "eyebrowNew": "Produto novo · versão {version}",
       "eyebrowEdit": "Edição de produto publicado",
       "replaces": "A versão {version} substitui a versão {live}, que continua no ar até a aprovação.",
-      "seller": "Vendedor",
+      "seller": "Produtor",
       "founder": "Fundador",
       "submitted": "Enviado em {date}, {time}",
       "sections": {
@@ -1075,23 +1083,23 @@
     },
     "decision": {
       "title": "Decisão",
-      "text": "Aprovar coloca esta versão no ar. Rejeitar devolve ao vendedor com o motivo.",
+      "text": "Aprovar coloca esta versão no ar. Rejeitar devolve ao produtor com o motivo.",
       "approve": "Aprovar e publicar",
       "reject": "Rejeitar",
       "reasonLabel": "Motivo da rejeição",
-      "reasonHelp": "O vendedor vai ler este texto. Diga o que precisa mudar.",
+      "reasonHelp": "O produtor vai ler este texto. Diga o que precisa mudar.",
       "reasonCount": "{count}/{max}",
       "sendReject": "Enviar rejeição",
       "cancel": "Cancelar",
       "approved": "Produto aprovado e publicado.",
-      "rejected": "Rejeição enviada ao vendedor."
+      "rejected": "Rejeição enviada ao produtor."
     },
     "result": {
       "APPROVED": "Aprovada",
       "REJECTED": "Rejeitada",
       "DRAFT": "Rascunho",
       "by": "por {name} em {date}, {time}",
-      "reason": "Motivo enviado ao vendedor"
+      "reason": "Motivo enviado ao produtor"
     },
     "devices": {
       "KEMPER": "Kemper",

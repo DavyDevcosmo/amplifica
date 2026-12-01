@@ -28,6 +28,7 @@
   "youtubeInvalid": "Use a YouTube link.",
   "tooManyStyles": "Choose at most 3 styles.",
   "kindsRequired": "Choose the product type.",
+  "deviceRequired": "Choose at least one pedal or plugin.",
   "kindOtherRequired": "Describe the product type.",
   "titleTooShort": "Use at least 3 characters in the name.",
   "shortDescriptionTooShort": "Use at least 10 characters in the short description.",
@@ -66,6 +67,12 @@
     "ALREADY_OWNED": "You already have this product.",
     "FREE": "This product is free and doesn't go through payment.",
     "SELLER_UNAVAILABLE": "This product is not available for purchase right now."
+  },
+  "freeClaim": {
+    "NOT_FOUND": "We couldn't find this product. It may have been taken down.",
+    "OWN_PRODUCT": "This product is yours, so you don't need to download it here.",
+    "NOT_FREE": "This product is not free. Buy it to get access.",
+    "failed": "We couldn't unlock the download. Please try again."
   },
   "reviewRatingRequired": "Pick a rating from 1 to 5 stars.",
   "reviewTextTooShort": "Write the review with at least 10 characters.",

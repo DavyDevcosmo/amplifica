@@ -56,17 +56,9 @@
     "terms": "Terms of use",
     "privacy": "Privacy",
     "tagline": "Marketplace for presets, IRs and captures for amp modelers.",
-    "instagram": "Instagram",
-    "youtube": "YouTube",
     "company": "Amplifica",
     "help": "Help",
-    "legal": "Legal",
-    "about": "About",
-    "contact": "Contact",
     "howItWorks": "How it works",
-    "refunds": "Refunds",
-    "helpCenter": "Help center",
-    "refundPolicy": "Refund policy",
     "legalLine": "© 2026 Amplifica",
     "stripe": "Payments processed by Stripe"
   },
@@ -238,7 +230,8 @@
       "CAPTURE": "Capture"
     },
     "by": "by {seller}",
-    "byPrefix": "by"
+    "byPrefix": "by",
+    "producer": "Producer"
   },
   "home": {
     "hero": {
@@ -271,11 +264,11 @@
     },
     "sellBand": {
       "title": "Sell your presets",
-      "text": "Publish presets, IRs and tone matches you made. Publishing is free and needs no bank details: we only ask for them when you turn on sales.",
+      "text": "Publish presets, IRs and captures you made. Publishing is free: you just connect your Stripe account before submitting your first product.",
       "start": "Start selling",
       "how": "How it works",
       "commissionLabel": "Commission",
-      "commissionText": "{percent}% per sale. No monthly fee.",
+      "commissionText": "{percent, number}% per sale. No monthly fee.",
       "founderLabel": "Founder",
       "founderText": "Founder sellers pay 0% on their first {count} sales, for {days} days after launch.",
       "payoutLabel": "Payouts",
@@ -327,7 +320,7 @@
       "instant": "Download right after payment",
       "refund": "Refund within {days} days",
       "byPrefix": "by",
-      "specsInfo": "Model and firmware stated by the seller"
+      "specsInfo": "Compatibility stated by the producer"
     },
     "video": {
       "title": "Hear it played",
@@ -335,8 +328,8 @@
     },
     "seller": {
       "eyebrow": "Who made this pack",
-      "photo": "[Photo]",
       "meta": "On Amplifica since {year} · {count} packs · {devices}",
+      "metaNoDevices": "On Amplifica since {year} · {count} packs",
       "social": "{name} on social media",
       "seeAll": "See all {count} packs",
       "tiktok": "TikTok",
@@ -345,15 +338,14 @@
     "related": {
       "title": "You may also like",
       "seeAll": "See all",
-      "eyebrow": "For your {brand}"
+      "eyebrow": "For your {device}"
     },
     "specs": {
       "label": "Specs",
       "device": "Pedalboard",
       "firmware": "Firmware",
       "files": "Files",
-      "format": "Format",
-      "bySeller": "Stated by the seller"
+      "format": "Format"
     }
   },
   "sell": {
@@ -416,8 +408,8 @@
       "sales": "Sales per month",
       "founder": "I'm a founding seller (0% on the first {count} sales)",
       "gross": "Gross sales ({sales} × {price})",
-      "commission": "Amplifica commission ({percent}%)",
-      "commissionExempt": "Amplifica commission ({percent}%) · {exempt} exempt",
+      "commission": "Amplifica commission ({percent, number}%)",
+      "commissionExempt": "Amplifica commission ({percent, number}%) · {exempt} exempt",
       "processing": "Payment processing (estimated)",
       "net": "You receive (estimated)",
       "disclaimer": "A simulation with the values you picked, not a sales forecast. The processing fee is an estimate and varies with the payment method. Balance available to withdraw {days} days after each sale."
@@ -430,7 +422,7 @@
       "siteQ": "Do I need my own website?",
       "siteA": "No. You get a ready-made store inside Amplifica.",
       "costQ": "How much does it cost to sell?",
-      "costA": "There is no monthly fee. The commission is {percent}% per sale, plus the payment processing fee.",
+      "costA": "There is no monthly fee. The commission is {percent, number}% per sale, plus the payment processing fee.",
       "priceQ": "Who sets the price?",
       "priceA": "You do.",
       "payoutQ": "When can I withdraw?",
@@ -491,7 +483,15 @@
       "seller": "Seller",
       "newProduct": "New product",
       "backToStore": "Back to the store",
-      "held": "{amount} on hold"
+      "held": "{amount} on hold",
+      "viewPublicPage": "View my page"
+    },
+    "publicPage": {
+      "title": "Your page",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Could not copy. Select the address and copy it.",
+      "open": "Open"
     },
     "becomeSeller": {
       "meta": "Start selling — Amplifica",
@@ -540,7 +540,7 @@
         },
         "receiving": {
           "title": "Connect payouts",
-          "text": "Done on Stripe. You only need it to sell, not to publish.",
+          "text": "Done on Stripe. Required to publish, free products included.",
           "cta": "Connect"
         }
       },
@@ -560,9 +560,9 @@
       "founder": {
         "title": "Founder Program",
         "used": "<strong>{used} of {total}</strong> commission-free sales used",
-        "remainingWithDays": "{sales, plural, one {# exempt sale} other {# exempt sales}} and {days, plural, one {# day} other {# days}} of the program left. After that, commission goes back to {percent}% per sale.",
-        "remaining": "{sales, plural, one {# exempt sale} other {# exempt sales}} left. After that, commission goes back to {percent}% per sale.",
-        "ended": "The program has ended. Commission is now {percent}% per sale."
+        "remainingWithDays": "{sales, plural, one {# exempt sale} other {# exempt sales}} and {days, plural, one {# day} other {# days}} of the program left. After that, commission goes back to {percent, number}% per sale.",
+        "remaining": "{sales, plural, one {# exempt sale} other {# exempt sales}} left. After that, commission goes back to {percent, number}% per sale.",
+        "ended": "The program has ended. Commission is now {percent, number}% per sale."
       },
       "chart": {
         "title": "Sales in {month}",
@@ -851,6 +851,12 @@
         "includeRemove": "Remove {item}"
       },
       "classification": {
+        "deviceTitle": "Pedal or plugin",
+        "deviceText": "Where buyers use this product. Pick up to 5.",
+        "deviceOther": "Other",
+        "firmware": "Firmware",
+        "firmwarePlaceholder": "E.g. 3.80",
+        "firmwareHelp": "The version you tested on. Leave blank if it does not apply.",
         "styleTitle": "Style",
         "styleText": "Up to 3 styles the sound works best in.",
         "styleCount": "{count} of {max}",
@@ -909,7 +915,7 @@
         "free": "Free product",
         "breakdown": "What you get",
         "gross": "Price",
-        "commission": "Amplifica commission ({percent}%)",
+        "commission": "Amplifica commission ({percent, number}%)",
         "processing": "Stripe fee (estimated)",
         "net": "You get per sale",
         "deduction": "− {amount}",
@@ -942,6 +948,7 @@
       "checklist": {
         "title": "Before submitting",
         "basics": "Type, name and description",
+        "device": "Pedal or plugin chosen",
         "files": "Pack files uploaded",
         "price": "Price from R$ 10.00",
         "priceFree": "Free product",
@@ -950,6 +957,7 @@
       },
       "missing": {
         "basics": "type, name and description",
+        "device": "pedal or plugin",
         "files": "pack files uploaded",
         "price": "price from R$ 10.00"
       }
