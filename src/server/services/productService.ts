@@ -1,11 +1,17 @@
 import 'server-only'
 import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@/generated/prisma/client'
-import type { CaptureKind, ProductType, RevisionStatus } from '@/generated/prisma/enums'
+import type {
+  CaptureKind,
+  Device,
+  ProductType,
+  RevisionStatus,
+} from '@/generated/prisma/enums'
 import { prisma } from '@/lib/prisma'
 import { slugify } from '@/lib/utils'
 import {
   type ChecklistItem,
+  PRODUCT_DEVICES,
   PRODUCT_KINDS,
   type ProductDraft,
   type ProductDraftInput,
@@ -99,6 +105,8 @@ export function draftToRevisionData(draft: ProductDraft) {
     styles: draft.styles,
     styleOther: draft.styleOther || null,
     capturedAmp: draft.capturedAmp || null,
+    compatibility: draft.compatibility,
+    firmware: draft.firmware || null,
     captureKind: draft.captureKind ?? null,
     captureKindOther: draft.captureKindOther || null,
     youtubeUrl: draft.youtubeUrl || null,
@@ -128,6 +136,8 @@ export type RevisionDraftSource = {
   styles: string[] | null
   styleOther: string | null
   capturedAmp: string | null
+  compatibility: Device[] | null
+  firmware: string | null
   captureKind: CaptureKind | null
   captureKindOther: string | null
   youtubeUrl: string | null
@@ -136,6 +146,7 @@ export type RevisionDraftSource = {
 
 const DRAFT_KINDS = new Set<string>(PRODUCT_KINDS)
 const STYLES = new Set<string>(STYLE_OPTIONS)
+const DEVICES = new Set<string>(PRODUCT_DEVICES)
 
 /**
  * Revisão do banco -> rascunho do form. Linhas antigas podem ter as listas
@@ -161,6 +172,10 @@ export function revisionToDraft(
     ),
     styleOther: revision.styleOther ?? undefined,
     capturedAmp: revision.capturedAmp ?? undefined,
+    compatibility: (revision.compatibility ?? []).filter(
+      (device): device is ProductDraft['compatibility'][number] => DEVICES.has(device),
+    ),
+    firmware: revision.firmware ?? undefined,
     captureKind: revision.captureKind ?? undefined,
     captureKindOther: revision.captureKindOther ?? undefined,
     youtubeUrl: revision.youtubeUrl ?? undefined,
@@ -287,6 +302,7 @@ export async function ensureWorkingRevision(
       styles: latest?.styles ?? [],
       styleOther: latest?.styleOther ?? null,
       capturedAmp: latest?.capturedAmp ?? null,
+      firmware: latest?.firmware ?? null,
       captureKind: latest?.captureKind ?? null,
       captureKindOther: latest?.captureKindOther ?? null,
       youtubeUrl: latest?.youtubeUrl ?? null,
@@ -323,7 +339,6 @@ export async function saveProductDraft(
           status: 'DRAFT',
           ...revisionData,
           inspiredBy: latest?.inspiredBy ?? null,
-          compatibility: latest?.compatibility ?? [],
           // novas linhas, mesmas r2Key: o arquivo no R2 é compartilhado
           files: { create: latest?.files ?? [] },
         },

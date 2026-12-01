@@ -1,6 +1,11 @@
 import * as z from 'zod'
 import { SELLER_RULES } from '@/components/seller/sellerEarnings'
-import type { FileKind, ProductStatus, RevisionStatus } from '@/generated/prisma/enums'
+import type {
+  Device,
+  FileKind,
+  ProductStatus,
+  RevisionStatus,
+} from '@/generated/prisma/enums'
 
 // As mensagens são chaves do namespace `errors` (src/messages/<locale>/errors.json).
 
@@ -19,6 +24,26 @@ export const STYLE_OPTIONS = [
 
 export const PRODUCT_KINDS = ['PRESET', 'IR', 'CAPTURE', 'OTHER'] as const
 export const CAPTURE_KINDS = ['AMP', 'AMP_CAB', 'PEDAL', 'OTHER'] as const
+
+/** Pedaleiras e plugins que o produtor pode marcar (mesmo enum do banco). */
+export const PRODUCT_DEVICES = [
+  'LINE6_HELIX',
+  'KEMPER',
+  'QUAD_CORTEX',
+  'TONEX',
+  'FRACTAL',
+  'BOSS',
+  'HEADRUSH',
+  'ZOOM',
+  'NUX',
+  'MOOER',
+  'VALETON',
+  'NEURAL_DSP_PLUGIN',
+  'UNIVERSAL_IR',
+  'OTHER',
+] as const satisfies readonly Device[]
+
+export const MAX_DEVICES = 5
 
 const YOUTUBE_HOSTS = new Set([
   'youtube.com',
@@ -83,6 +108,8 @@ export const productDraftSchema = z
     styles: z.array(z.enum(STYLE_OPTIONS)).max(MAX_STYLES).default([]),
     styleOther: z.string().trim().max(40).optional(),
     capturedAmp: z.string().trim().max(80).optional(),
+    compatibility: z.array(z.enum(PRODUCT_DEVICES)).max(MAX_DEVICES).default([]),
+    firmware: z.string().trim().max(40).optional(),
     captureKind: z.enum(CAPTURE_KINDS).optional(),
     captureKindOther: z.string().trim().max(60).optional(),
     youtubeUrl: z
@@ -110,6 +137,9 @@ export const productSubmitSchema = productDraftSchema.superRefine((draft, ctx) =
   if (draft.kinds.includes('OTHER') && !draft.kindOther) {
     ctx.addIssue({ code: 'custom', message: 'kindOtherRequired', path: ['kindOther'] })
   }
+  if (draft.compatibility.length < 1) {
+    ctx.addIssue({ code: 'custom', message: 'deviceRequired', path: ['compatibility'] })
+  }
   if (draft.title.length < 3) {
     ctx.addIssue({ code: 'custom', message: 'titleTooShort', path: ['title'] })
   }
@@ -129,12 +159,13 @@ export const productSubmitSchema = productDraftSchema.superRefine((draft, ctx) =
 // Checklist de envio e status da lista (puros, usados no server e no client)
 // ---------------------------------------------------------------------------
 
-export type ChecklistItem = { id: 'basics' | 'files' | 'price'; ok: boolean }
+export type ChecklistItem = { id: 'basics' | 'device' | 'files' | 'price'; ok: boolean }
 
 /**
  * Itens do "antes de enviar". Usa o próprio `productSubmitSchema` como fonte
- * da verdade: erro em `priceCents` reprova o preço; qualquer outro erro
- * (tipo, nome, descrição, formato) reprova o básico.
+ * da verdade: erro em `priceCents` reprova o preço; erro em
+ * `compatibility` reprova a pedaleira; qualquer outro erro (tipo, nome,
+ * descrição, formato) reprova o básico.
  */
 export function submitChecklist(
   draft: ProductDraftInput,
@@ -143,9 +174,13 @@ export function submitChecklist(
   const result = productSubmitSchema.safeParse(draft)
   const issues = result.success ? [] : result.error.issues
   const priceFails = issues.some((issue) => issue.path[0] === 'priceCents')
-  const basicsFails = issues.some((issue) => issue.path[0] !== 'priceCents')
+  const deviceFails = issues.some((issue) => issue.path[0] === 'compatibility')
+  const basicsFails = issues.some(
+    (issue) => issue.path[0] !== 'priceCents' && issue.path[0] !== 'compatibility',
+  )
   return [
     { id: 'basics', ok: !basicsFails },
+    { id: 'device', ok: !deviceFails },
     { id: 'files', ok: deliverableCount >= 1 },
     { id: 'price', ok: !priceFails },
   ]

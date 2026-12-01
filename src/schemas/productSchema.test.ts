@@ -15,8 +15,13 @@ const valid = {
   title: 'Plexi 68',
   shortDescription: 'Plexi completo em snapshots',
   priceCents: 1000,
+  compatibility: ['LINE6_HELIX'] as const,
 }
-const validDraft = { ...valid, kinds: [...valid.kinds] }
+const validDraft = {
+  ...valid,
+  kinds: [...valid.kinds],
+  compatibility: [...valid.compatibility],
+}
 
 function messages(result: {
   success: boolean
@@ -41,6 +46,7 @@ describe('productDraftSchema / productSubmitSchema', () => {
         'titleTooShort',
         'shortDescriptionTooShort',
         'priceBelowMinimum',
+        'deviceRequired',
       ]),
     )
     expect(productSubmitSchema.safeParse(valid).success).toBe(true)
@@ -51,8 +57,32 @@ describe('productDraftSchema / productSubmitSchema', () => {
         shortDescription: 'Quatro IRs de caixa 4x12',
         priceCents: 0,
         free: true,
+        compatibility: ['KEMPER'],
       }).success,
     ).toBe(true)
+  })
+
+  test('envio exige ao menos uma pedaleira; rascunho aceita sem', () => {
+    const semPedaleira = { ...validDraft, compatibility: [] }
+    expect(productDraftSchema.safeParse(semPedaleira).success).toBe(true)
+    const r = productSubmitSchema.safeParse(semPedaleira)
+    expect(r.success).toBe(false)
+    expect(messages(r)).toEqual(['deviceRequired'])
+    expect(r.error?.issues[0]?.path).toEqual(['compatibility'])
+  })
+
+  test('pedaleira: no máximo 5 e só valores do enum; firmware no máximo 40', () => {
+    const six = ['KEMPER', 'TONEX', 'FRACTAL', 'BOSS', 'ZOOM', 'NUX']
+    expect(
+      productDraftSchema.safeParse({ ...validDraft, compatibility: six }).success,
+    ).toBe(false)
+    expect(
+      productDraftSchema.safeParse({ ...validDraft, compatibility: ['XYZ'] }).success,
+    ).toBe(false)
+    expect(
+      productDraftSchema.safeParse({ ...validDraft, firmware: 'x'.repeat(41) }).success,
+    ).toBe(false)
+    expect(productDraftSchema.parse({ firmware: ' 3.80 ' }).firmware).toBe('3.80')
   })
 
   test('rascunho vazio sai com os defaults', () => {
@@ -154,19 +184,28 @@ describe('submitChecklist', () => {
   test('aponta só o que falta', () => {
     expect(submitChecklist(validDraft, 0)).toEqual([
       { id: 'basics', ok: true },
+      { id: 'device', ok: true },
       { id: 'files', ok: false },
       { id: 'price', ok: true },
     ])
     expect(submitChecklist({}, 2)).toEqual([
       { id: 'basics', ok: false },
+      { id: 'device', ok: false },
       { id: 'files', ok: true },
       { id: 'price', ok: false },
+    ])
+    expect(submitChecklist({ ...validDraft, compatibility: [] }, 1)).toEqual([
+      { id: 'basics', ok: true },
+      { id: 'device', ok: false },
+      { id: 'files', ok: true },
+      { id: 'price', ok: true },
     ])
   })
 
   test('gratuito cumpre o preço', () => {
     expect(submitChecklist({ ...validDraft, priceCents: 0, free: true }, 1)).toEqual([
       { id: 'basics', ok: true },
+      { id: 'device', ok: true },
       { id: 'files', ok: true },
       { id: 'price', ok: true },
     ])

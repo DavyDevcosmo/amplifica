@@ -55,6 +55,8 @@ function revisionRow(overrides: Record<string, unknown> = {}) {
     styles: [],
     styleOther: null,
     capturedAmp: null,
+    firmware: null,
+    compatibility: ['LINE6_HELIX'],
     captureKind: null,
     captureKindOther: null,
     youtubeUrl: null,
@@ -131,6 +133,24 @@ describe('decisões puras', () => {
     })
   })
 
+  test('pedaleira e firmware vão e voltam; firmware vazio vira null', () => {
+    expect(
+      draftToRevisionData({ ...parsed(), compatibility: ['KEMPER'], firmware: '' }),
+    ).toMatchObject({ compatibility: ['KEMPER'], firmware: null })
+    expect(
+      draftToRevisionData({ ...parsed(), compatibility: [], firmware: '3.80' }),
+    ).toMatchObject({ compatibility: [], firmware: '3.80' })
+    expect(
+      revisionToDraft(
+        source({ compatibility: ['KEMPER'], firmware: '3.80' }),
+        'PRESET',
+      ),
+    ).toMatchObject({ compatibility: ['KEMPER'], firmware: '3.80' })
+    expect(
+      revisionToDraft(source({ compatibility: null, firmware: null }), 'PRESET'),
+    ).toMatchObject({ compatibility: [], firmware: undefined })
+  })
+
   test('revisionToDraft: kinds nulo ou vazio vira [productType]; lixo antigo some', () => {
     expect(revisionToDraft(source({ kinds: null }), 'IR').kinds).toEqual(['IR'])
     expect(revisionToDraft(source({ kinds: [] }), 'CAPTURE').kinds).toEqual(['CAPTURE'])
@@ -152,6 +172,7 @@ function parsed() {
     about: '',
     includes: [],
     styles: [],
+    compatibility: [],
     priceCents: 0,
     free: false,
   } as Parameters<typeof draftToRevisionData>[0]
@@ -416,6 +437,15 @@ describe('submitProductForReview', () => {
     expect(product.update).not.toHaveBeenCalled()
   })
 
+  test('rascunho antigo sem pedaleira: só o envio bloqueia, apontando a pedaleira', async () => {
+    product.findFirst.mockResolvedValue(productRow({}, { compatibility: [] }))
+    const error = await submitProductForReview('s1', 'p1').catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(ProductIncompleteError)
+    expect((error as InstanceType<typeof ProductIncompleteError>).missing).toEqual([
+      'device',
+    ])
+  })
+
   test('incompleto: lista o que falta e nada é gravado', async () => {
     product.findFirst.mockResolvedValue(
       productRow({}, { title: 'ab', priceCents: 500, _count: { files: 0 } }),
@@ -464,7 +494,13 @@ describe('ensureWorkingRevision', () => {
     product.findFirst.mockResolvedValue(
       productRow(
         { status: 'PUBLISHED' },
-        { status: 'APPROVED', version: 3, files: [] },
+        {
+          status: 'APPROVED',
+          version: 3,
+          files: [],
+          compatibility: ['KEMPER'],
+          firmware: '3.80',
+        },
       ),
     )
     await expect(ensureWorkingRevision(db as never, 's1', 'p1')).resolves.toEqual({
@@ -473,6 +509,8 @@ describe('ensureWorkingRevision', () => {
     expect(productRevision.create.mock.calls[0][0].data).toMatchObject({
       version: 4,
       status: 'DRAFT',
+      compatibility: ['KEMPER'],
+      firmware: '3.80',
       files: { create: [] },
     })
   })

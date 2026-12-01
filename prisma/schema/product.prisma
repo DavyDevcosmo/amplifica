@@ -97,6 +97,7 @@ model Product {
   description      String
   shortDescription String           @default("")
   inspiredBy       String?
+  firmware         String?
   categoryId       String?
   category         Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   tags             Tag[]
@@ -146,6 +147,7 @@ model ProductRevision {
   priceCents       Int?
   inspiredBy       String?
   compatibility    Device[]
+  firmware         String?
   changelog        String?
   status           RevisionStatus @default(DRAFT)
   submittedAt      DateTime?
