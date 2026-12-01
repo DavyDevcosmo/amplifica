@@ -10,3 +10,8 @@ export const checkoutSchema = z.object({
 })
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>
+
+// Download de produto grátis: só o slug; o serviço confere que o preço é 0.
+export const claimFreeSchema = z.object({
+  productSlug: z.string().trim().min(1).max(200),
+})

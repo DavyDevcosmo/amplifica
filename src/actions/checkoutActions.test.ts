@@ -4,6 +4,7 @@ import errors from '@/messages/pt-BR/errors.json'
 
 const getSession = vi.fn()
 const createCheckout = vi.fn()
+const claimFreeProduct = vi.fn()
 const state = { paymentsEnabled: true }
 
 vi.mock('next-intl/server', () => ({
@@ -17,8 +18,11 @@ vi.mock('@/lib/env', () => ({
   },
 }))
 vi.mock('@/server/services/checkoutService', () => ({ createCheckout }))
+vi.mock('@/server/services/freeClaimService', () => ({ claimFreeProduct }))
 
-const { startCheckoutAction } = await import('./checkoutActions')
+const { startCheckoutAction, claimFreeProductAction } = await import(
+  './checkoutActions'
+)
 
 const session = (status = 'ACTIVE') => ({
   user: { id: 'u1', email: 'u1@example.com', status },
@@ -30,6 +34,7 @@ beforeEach(() => {
   state.paymentsEnabled = true
   getSession.mockResolvedValue(session())
   createCheckout.mockResolvedValue({ ok: true, url: 'https://checkout.stripe.test/x' })
+  claimFreeProduct.mockResolvedValue({ ok: true, alreadyOwned: false })
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
 })
 
@@ -104,5 +109,61 @@ describe('startCheckoutAction', () => {
   test('preço enviado pelo cliente é ignorado', async () => {
     await startCheckoutAction({ items: [{ productSlug: 'a', priceCents: 1 }] })
     expect(createCheckout).toHaveBeenCalledWith(expect.anything(), ['a'])
+  })
+})
+
+describe('claimFreeProductAction', () => {
+  test('sem sessão: SESSION_EXPIRED, sem liberar acesso', async () => {
+    getSession.mockResolvedValue(null)
+    const r = await claimFreeProductAction({ productSlug: 'a' })
+    expect(r).toMatchObject({ success: false, code: 'SESSION_EXPIRED' })
+    expect(claimFreeProduct).not.toHaveBeenCalled()
+  })
+
+  test('entrada inválida: falha e não chama o serviço', async () => {
+    for (const bad of [null, {}, { productSlug: '' }, { productSlug: 1 }]) {
+      expect((await claimFreeProductAction(bad)).success).toBe(false)
+    }
+    expect(claimFreeProduct).not.toHaveBeenCalled()
+  })
+
+  test('usuário que não está ACTIVE: recusa genérica', async () => {
+    getSession.mockResolvedValue(session('SUSPENDED'))
+    expect(await claimFreeProductAction({ productSlug: 'a' })).toEqual({
+      success: false,
+      error: errors.actionFailed,
+    })
+    expect(claimFreeProduct).not.toHaveBeenCalled()
+  })
+
+  test.each(['NOT_FOUND', 'OWN_PRODUCT', 'NOT_FREE'] as const)(
+    'recusa %s vira fail com code = motivo',
+    async (reason) => {
+      claimFreeProduct.mockResolvedValue({ ok: false, reason })
+      expect(await claimFreeProductAction({ productSlug: 'a' })).toEqual({
+        success: false,
+        error: errors.freeClaim[reason],
+        code: reason,
+      })
+    },
+  )
+
+  test('exceção do serviço vira falha traduzida', async () => {
+    claimFreeProduct.mockRejectedValue(new Error('banco fora'))
+    expect(await claimFreeProductAction({ productSlug: 'a' })).toEqual({
+      success: false,
+      error: errors.freeClaim.failed,
+      code: 'FREE_CLAIM_FAILED',
+    })
+  })
+
+  test('sucesso (e já é seu): leva a /purchases', async () => {
+    expect(await claimFreeProductAction({ productSlug: 'a' })).toEqual({
+      success: true,
+      data: { redirectTo: '/purchases' },
+    })
+    expect(claimFreeProduct).toHaveBeenCalledWith('u1', 'a')
+    claimFreeProduct.mockResolvedValue({ ok: true, alreadyOwned: true })
+    expect((await claimFreeProductAction({ productSlug: 'a' })).success).toBe(true)
   })
 })
