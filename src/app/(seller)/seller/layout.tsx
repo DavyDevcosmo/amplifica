@@ -25,8 +25,9 @@ export default async function SellerLayout({ children }: { children: ReactNode }
         image={user.image ?? null}
         isFounder={seller.isFounder}
         heldCents={heldCents}
+        slug={seller.slug}
       />
-      <SellerMobileHeader className="lg:hidden" />
+      <SellerMobileHeader className="lg:hidden" slug={seller.slug} />
       <main className="min-w-0 flex-1 px-4 pt-8 pb-14 md:px-8 xl:px-10">
         {children}
       </main>

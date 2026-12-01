@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
+import { PublicPageLink } from '@/components/seller/profile/PublicPageLink'
 import { SellerProfileForm } from '@/components/seller/profile/SellerProfileForm'
 import { SellerPageHeader } from '@/components/seller/shell/SellerPageHeader'
-import { r2Enabled } from '@/lib/env'
-import { publicUrlFor } from '@/lib/r2'
+import { env } from '@/lib/env'
+import { imageUrlFor } from '@/lib/images'
 import { requireSeller } from '@/server/queries/sellerQueries'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,6 +24,7 @@ export default async function SellerProfilePage() {
         title={t('title')}
         subtitle={t('lead')}
       />
+      <PublicPageLink url={`${env.BETTER_AUTH_URL}/stores/${seller.slug}`} />
       <SellerProfileForm
         initial={{
           displayName: seller.displayName,
@@ -35,7 +37,7 @@ export default async function SellerProfilePage() {
           spotifyUrl: seller.spotifyUrl ?? '',
           isFounder: seller.isFounder,
           imageUrl: user.image ?? null,
-          coverUrl: r2Enabled && seller.coverKey ? publicUrlFor(seller.coverKey) : null,
+          coverUrl: imageUrlFor(seller.coverKey, 'sellerCover') ?? null,
         }}
       />
     </div>
