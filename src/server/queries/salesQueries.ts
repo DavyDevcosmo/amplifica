@@ -45,7 +45,12 @@ function toSaleItem(row: {
 // títulos). A lista é compartilhada entre quem chamou: não mutar.
 const getAllSellerItems = cache(async (sellerId: string): Promise<SaleItem[]> => {
   const rows = await prisma.orderItem.findMany({
-    where: { sellerId, order: { status: { in: [...SOLD_ORDER_STATUSES] } } },
+    // Download grátis (preço 0) não é venda.
+    where: {
+      sellerId,
+      priceCents: { gt: 0 },
+      order: { status: { in: [...SOLD_ORDER_STATUSES] } },
+    },
     select: itemSelect,
     orderBy: { createdAt: 'desc' },
   })

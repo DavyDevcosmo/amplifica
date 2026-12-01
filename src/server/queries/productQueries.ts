@@ -3,6 +3,7 @@ import { founderStatus } from '@/components/seller/dashboard/founderStatus'
 import type { Prisma } from '@/generated/prisma/client'
 import type { FileKind, ProductType } from '@/generated/prisma/enums'
 import { env, r2Enabled } from '@/lib/env'
+import { imageUrlFor } from '@/lib/images'
 import { prisma } from '@/lib/prisma'
 import { publicUrlFor } from '@/lib/r2'
 import {
@@ -44,12 +45,15 @@ export type ProductEditData = {
 const PUBLIC_KINDS: readonly FileKind[] = ['PREVIEW_AUDIO', 'COVER_IMAGE']
 
 function publicFileUrl(kind: FileKind, r2Key: string): string | null {
+  if (kind === 'COVER_IMAGE') return imageUrlFor(r2Key, 'productCover') ?? null
   return r2Enabled && PUBLIC_KINDS.includes(kind) ? publicUrlFor(r2Key) : null
 }
 
-// Pedido pago (inclusive parcialmente reembolsado) e item não reembolsado.
+// Pedido pago (inclusive parcialmente reembolsado) e item não reembolsado. Download
+// grátis (preço 0) não é venda.
 const PAID_ITEM = {
   status: 'PAID',
+  priceCents: { gt: 0 },
   order: { status: { in: ['PAID', 'PARTIALLY_REFUNDED'] } },
 } satisfies Prisma.OrderItemWhereInput
 
