@@ -20,9 +20,17 @@ vi.mock('@/actions/sellerActions', () => actions)
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 vi.mock('sonner', () => ({ toast }))
 
-const fetchMock = vi.fn()
+const upload = vi.hoisted(() => ({ sendUpload: vi.fn() }))
+vi.mock('@/lib/uploadTarget', () => upload)
+const sendMock = upload.sendUpload
 const KEY = 'seller-covers/s1/novo.webp'
 const NEW_URL = `https://cdn.test/${KEY}`
+const TARGET = {
+  method: 'POST' as const,
+  url: 'https://api.test/upload',
+  key: KEY,
+  fields: { public_id: KEY, signature: 's' },
+}
 
 function imageFile({
   type = 'image/webp',
@@ -53,12 +61,11 @@ function setup(initialUrl: string | null = null) {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.stubGlobal('fetch', fetchMock)
   actions.requestSellerCoverUploadAction.mockResolvedValue({
     success: true,
-    data: { uploadUrl: 'https://r2.test/put?sig=1', key: KEY },
+    data: TARGET,
   })
-  fetchMock.mockResolvedValue({ ok: true })
+  sendMock.mockResolvedValue(undefined)
   actions.confirmSellerCoverAction.mockResolvedValue({
     success: true,
     data: { coverUrl: NEW_URL },
@@ -103,7 +110,7 @@ describe('CoverUpload', () => {
     await user.upload(fileInput(), imageFile({ type: 'image/gif' }))
     expect(toast.error).toHaveBeenCalledTimes(1)
     expect(actions.requestSellerCoverUploadAction).not.toHaveBeenCalled()
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(sendMock).not.toHaveBeenCalled()
     expect(actions.confirmSellerCoverAction).not.toHaveBeenCalled()
   })
 
@@ -112,10 +119,10 @@ describe('CoverUpload', () => {
     await user.upload(fileInput(), imageFile({ size: SELLER_COVER_MAX_BYTES + 1 }))
     expect(toast.error).toHaveBeenCalledWith(errors.coverTooLarge)
     expect(actions.requestSellerCoverUploadAction).not.toHaveBeenCalled()
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(sendMock).not.toHaveBeenCalled()
   })
 
-  test('fluxo feliz: request → PUT no R2 → confirm, troca a prévia e atualiza a página', async () => {
+  test('fluxo feliz: request → envio direto → confirm, troca a prévia e atualiza a página', async () => {
     const { user } = setup()
     const file = imageFile({ size: 2048 })
     await user.upload(fileInput(), file)
@@ -126,15 +133,11 @@ describe('CoverUpload', () => {
       contentType: 'image/webp',
       size: 2048,
     })
-    expect(fetchMock).toHaveBeenCalledWith('https://r2.test/put?sig=1', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'image/webp' },
-      body: file,
-    })
+    expect(sendMock).toHaveBeenCalledWith(TARGET, file, 'image/webp')
     expect(actions.confirmSellerCoverAction).toHaveBeenCalledWith({ key: KEY })
 
     const [request] = actions.requestSellerCoverUploadAction.mock.invocationCallOrder
-    const [put] = fetchMock.mock.invocationCallOrder
+    const [put] = sendMock.mock.invocationCallOrder
     const [confirm] = actions.confirmSellerCoverAction.mock.invocationCallOrder
     expect(request).toBeLessThan(put)
     expect(put).toBeLessThan(confirm)
@@ -146,9 +149,9 @@ describe('CoverUpload', () => {
   })
 
   test('enquanto envia, o botão fica desabilitado com "Enviando…"', async () => {
-    let finishPut: (value: { ok: boolean }) => void = () => undefined
-    fetchMock.mockReturnValue(
-      new Promise((resolve) => {
+    let finishPut: () => void = () => undefined
+    sendMock.mockReturnValue(
+      new Promise<void>((resolve) => {
         finishPut = resolve
       }),
     )
@@ -156,7 +159,7 @@ describe('CoverUpload', () => {
     await user.upload(fileInput(), imageFile())
 
     expect(await screen.findByRole('button', { name: /Enviando/ })).toBeDisabled()
-    finishPut({ ok: true })
+    finishPut()
     expect(await screen.findByRole('button', { name: 'Trocar capa' })).toBeEnabled()
   })
 
@@ -169,12 +172,12 @@ describe('CoverUpload', () => {
     await user.upload(fileInput(), imageFile())
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Sessão expirada'))
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(sendMock).not.toHaveBeenCalled()
     expect(actions.confirmSellerCoverAction).not.toHaveBeenCalled()
   })
 
-  test('PUT no R2 falha: avisa e não confirma', async () => {
-    fetchMock.mockResolvedValue({ ok: false })
+  test('envio falha: avisa e não confirma', async () => {
+    sendMock.mockRejectedValue(new Error('400'))
     const { user } = setup()
     await user.upload(fileInput(), imageFile())
 

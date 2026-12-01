@@ -1,6 +1,7 @@
 'use client'
 
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { cn } from '@/lib/utils'
 import { waveformHeights } from '@/lib/waveform'
 
 // Topo dos cards de produto: a capa enviada pelo produtor ou, sem capa, uma
@@ -8,14 +9,21 @@ import { waveformHeights } from '@/lib/waveform'
 // então cada produto tem sempre o mesmo desenho. Capa que falha ao carregar
 // (storage fora do ar) também cai na forma de onda, em vez do ícone quebrado.
 const BARS = 36
+const THUMB_BARS = 11
 
 export function CardMedia({
   seed,
   coverUrl,
+  compact = false,
+  thumb = false,
   children,
 }: {
   seed: string
   coverUrl?: string
+  // Faixa baixa: a imagem só ajuda a achar a pedaleira.
+  compact?: boolean
+  // Miniatura quadrada ao lado do título.
+  thumb?: boolean
   children?: ReactNode
 }) {
   const [failed, setFailed] = useState(false)
@@ -26,7 +34,16 @@ export function CardMedia({
     if (img?.complete && img.naturalWidth === 0) setFailed(true)
   }, [])
   return (
-    <div className="relative aspect-16/10 shrink-0 overflow-hidden rounded-[14px] bg-marinho">
+    <div
+      className={cn(
+        'relative shrink-0 overflow-hidden bg-marinho',
+        thumb
+          ? 'size-16 rounded-xl'
+          : compact
+            ? 'aspect-16/7 rounded-xl'
+            : 'aspect-16/10 rounded-[14px]',
+      )}
+    >
       {coverUrl && !failed ? (
         // biome-ignore lint/performance/noImgElement: URL pública do R2, sem otimização do Next
         <img
@@ -38,8 +55,14 @@ export function CardMedia({
           className="absolute inset-0 size-full object-cover"
         />
       ) : (
-        <div aria-hidden className="absolute inset-0 flex items-center gap-0.5 px-4">
-          {waveformHeights(seed, BARS).map((height, index) => (
+        <div
+          aria-hidden
+          className={cn(
+            'absolute inset-0 flex items-center',
+            thumb ? 'gap-px px-2' : 'gap-0.5 px-4',
+          )}
+        >
+          {waveformHeights(seed, thumb ? THUMB_BARS : BARS).map((height, index) => (
             <span
               // biome-ignore lint/suspicious/noArrayIndexKey: barras fixas, nunca reordenam
               key={index}

@@ -11,6 +11,7 @@ import {
   requestProductUploadAction,
 } from '@/actions/productActions'
 import type { FileKind } from '@/generated/prisma/enums'
+import { sendUpload } from '@/lib/uploadTarget'
 import { cn, formatFileSize } from '@/lib/utils'
 import { FILE_RULES, validateUpload } from '@/schemas/productSchema'
 import type { ProductEditData } from '@/server/queries/productQueries'
@@ -24,31 +25,6 @@ const UPLOAD_ERRORS = {
   tooLarge: 'seller.fileTooLarge',
   empty: 'seller.fileEmpty',
 } as const
-
-// PUT direto na URL assinada do R2, com progresso. O Content-Type tem que
-// ser exatamente o que foi assinado em `requestProductUploadAction`.
-function putFile(
-  url: string,
-  file: File,
-  contentType: string,
-  onProgress: (percent: number) => void,
-): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhr.open('PUT', url)
-    xhr.setRequestHeader('Content-Type', contentType)
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable)
-        onProgress(Math.round((event.loaded / event.total) * 100))
-    }
-    xhr.onload = () =>
-      xhr.status >= 200 && xhr.status < 300
-        ? resolve()
-        : reject(new Error(String(xhr.status)))
-    xhr.onerror = () => reject(new Error('network'))
-    xhr.send(file)
-  })
-}
 
 const COPY: Record<FileKind, { label: string; button: string; hint: string }> = {
   DELIVERABLE: {
@@ -129,7 +105,7 @@ export function FileUploader({
       return false
     }
     try {
-      await putFile(signed.data.url, file, contentType, (percent) =>
+      await sendUpload(signed.data, file, contentType, (percent) =>
         setUpload({ name: file.name, percent }),
       )
     } catch {

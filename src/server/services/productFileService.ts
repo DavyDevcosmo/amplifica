@@ -1,9 +1,17 @@
 import 'server-only'
 import { randomUUID } from 'node:crypto'
 import type { FileKind } from '@/generated/prisma/enums'
-import { env, r2ProductsEnabled } from '@/lib/env'
+import { getImage, signImageUpload } from '@/lib/cloudinary'
+import { cloudinaryEnabled, env, r2ProductsEnabled } from '@/lib/env'
+import {
+  CLOUDINARY_PREFIX,
+  deleteStoredImage,
+  isCloudinaryId,
+  isOwnedCloudinaryId,
+} from '@/lib/images'
 import { prisma } from '@/lib/prisma'
 import { createPresignedPutUrl, deleteObject, headObject } from '@/lib/r2'
+import type { UploadTarget } from '@/lib/uploadTarget'
 import { slugify } from '@/lib/utils'
 import {
   type ConfirmProductUploadInput,
@@ -84,9 +92,22 @@ export function productFileKey(
 // gera: sem "/", sem "..", sem nada fora de [a-z0-9-].
 const KEY_TAIL = /^[a-z0-9]+-[a-z0-9-]+\.[a-z0-9]+$/
 
+// Capa no Cloudinary: `amplifica/products/{productId}/cover/{uuid}`.
+function productCoverPrefix(productId: string) {
+  return `${CLOUDINARY_PREFIX}products/${productId}/cover/`
+}
+
+// Só a capa vai para o Cloudinary (e só se ele estiver configurado).
+function coverOnCloudinary(kind: FileKind) {
+  return kind === 'COVER_IMAGE' && cloudinaryEnabled
+}
+
 /** A chave é de um arquivo deste produto e deste tipo? */
 export function keyBelongsTo(key: string, productId: string, kind: FileKind): boolean {
   if (!productId || productId.includes('/') || productId.includes('.')) return false
+  if (kind === 'COVER_IMAGE' && isCloudinaryId(key)) {
+    return isOwnedCloudinaryId(key, productCoverPrefix(productId))
+  }
   const prefix = `products/${productId}/${kind}/`
   return key.startsWith(prefix) && KEY_TAIL.test(key.slice(prefix.length))
 }
@@ -103,20 +124,31 @@ function bucketFor(kind: FileKind): string {
 }
 
 /**
- * Apaga do R2 só as chaves que nenhuma linha de `ProductFile` usa mais — a
- * revisão nova de um produto publicado copia as linhas com a mesma `r2Key`,
- * então o arquivo da versão no ar continua lá. Nunca lança: objeto órfão é
- * lixo, não erro para o vendedor.
+ * Apaga (do R2 ou do Cloudinary) só as chaves que nenhuma linha de
+ * `ProductFile` usa mais — a revisão nova de um produto publicado copia as
+ * linhas com a mesma `r2Key`, então o arquivo da versão no ar continua lá.
+ * Nunca lança: objeto órfão é lixo, não erro para o vendedor.
  */
-async function deleteUnreferenced(bucket: string, keys: string[]) {
+async function deleteUnreferenced(kind: FileKind, keys: string[]) {
   for (const key of keys) {
     try {
       const references = await prisma.productFile.count({ where: { r2Key: key } })
-      if (references === 0) await deleteObject(bucket, key)
+      if (references > 0) continue
+      if (isCloudinaryId(key)) await deleteStoredImage(key)
+      else await deleteObject(bucketFor(kind), key)
     } catch (error) {
-      console.error('[productFileService] falha ao apagar objeto do R2', error)
+      console.error('[productFileService] falha ao apagar arquivo', error)
     }
   }
+}
+
+// Tamanho e tipo do arquivo que chegou de verdade, de onde ele estiver.
+async function uploadedObject(kind: FileKind, key: string) {
+  if (!isCloudinaryId(key)) return headObject(bucketFor(kind), key)
+  const image = await getImage(key)
+  if (!image) return null
+  const subtype = image.format === 'jpg' ? 'jpeg' : image.format
+  return { contentLength: image.bytes, contentType: `image/${subtype}` }
 }
 
 // Produto do vendedor (não arquivado) + revisão mais recente, sem escrever
@@ -149,7 +181,7 @@ async function findOwnedLatest(sellerId: string, productId: string, kind: FileKi
 export async function requestProductUpload(
   sellerId: string,
   input: ProductUploadInput,
-): Promise<{ url: string; key: string }> {
+): Promise<UploadTarget> {
   const { productId, kind, fileName, contentType, sizeBytes } =
     productUploadSchema.parse(input)
   const bucket = bucketFor(kind)
@@ -165,9 +197,13 @@ export async function requestProductUpload(
     throw new UploadRejectedError('tooMany')
   }
 
+  if (coverOnCloudinary(kind)) {
+    const key = `${productCoverPrefix(productId)}${randomUUID()}`
+    return { method: 'POST', key, ...signImageUpload(key) }
+  }
   const key = productFileKey(productId, kind, fileName)
   const url = await createPresignedPutUrl(bucket, key, contentType, sizeBytes)
-  return { url, key }
+  return { method: 'PUT', url, key }
 }
 
 /**
@@ -180,8 +216,10 @@ export async function confirmProductUpload(
   input: ConfirmProductUploadInput,
 ): Promise<{ fileId: string }> {
   const { productId, kind, key, fileName } = confirmProductUploadSchema.parse(input)
-  const bucket = bucketFor(kind)
+  bucketFor(kind)
   if (!keyBelongsTo(key, productId, kind)) throw new UploadRejectedError('invalidKey')
+  if (isCloudinaryId(key) && !cloudinaryEnabled)
+    throw new UploadRejectedError('invalidKey')
 
   // Antes de qualquer delete: a chave pode ser do produto de outro vendedor.
   const latest = await findOwnedLatest(sellerId, productId, kind)
@@ -190,7 +228,7 @@ export async function confirmProductUpload(
   try {
     if (planDraftSave(latest) === 'locked') throw new ProductLockedError()
 
-    const head = await headObject(bucket, key)
+    const head = await uploadedObject(kind, key)
     if (!head) {
       uploaded = false
       throw new UploadRejectedError('missing')
@@ -241,11 +279,11 @@ export async function confirmProductUpload(
       })
     })
 
-    await deleteUnreferenced(bucket, replacedKeys)
+    await deleteUnreferenced(kind, replacedKeys)
     return { fileId: created.id }
   } catch (error) {
     // só apaga se nenhuma linha usa a chave (caso "já anexada")
-    if (uploaded) await deleteUnreferenced(bucket, [key])
+    if (uploaded) await deleteUnreferenced(kind, [key])
     throw error
   }
 }
@@ -275,7 +313,7 @@ export async function removeProductFile(
     },
   })
   if (!file) throw new ProductNotFoundError()
-  const bucket = bucketFor(file.kind)
+  bucketFor(file.kind)
 
   await prisma.$transaction(async (tx) => {
     const { revisionId } = await ensureWorkingRevision(
@@ -291,5 +329,5 @@ export async function removeProductFile(
     if (count === 0) throw new ProductNotFoundError()
   })
 
-  await deleteUnreferenced(bucket, [file.r2Key])
+  await deleteUnreferenced(file.kind, [file.r2Key])
 }

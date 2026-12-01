@@ -12,6 +12,7 @@ import {
 import { useIssueTranslator } from '@/components/auth/fieldErrors'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+import { sendUpload } from '@/lib/uploadTarget'
 import { sellerCoverUploadSchema } from '@/schemas/sellerSchema'
 
 // Capa larga do perfil público (/stores/<slug>). Mesmo fluxo da foto: pede a
@@ -41,12 +42,9 @@ export function CoverUpload({ initialUrl }: { initialUrl: string | null }) {
         toast.error(upload.error)
         return
       }
-      const put = await fetch(upload.data.uploadUrl, {
-        method: 'PUT',
-        headers: { 'Content-Type': file.type },
-        body: file,
-      })
-      if (!put.ok) {
+      try {
+        await sendUpload(upload.data, file, file.type)
+      } catch {
         toast.error(t('uploadFailed'))
         return
       }

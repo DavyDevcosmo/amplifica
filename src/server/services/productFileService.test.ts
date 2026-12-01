@@ -22,11 +22,27 @@ const r2 = {
 }
 
 vi.mock('@/lib/prisma', () => ({ prisma: db }))
+const flags = { cloudinaryEnabled: false }
+const cloud = {
+  signImageUpload: vi.fn((publicId: string) => ({
+    url: 'https://api.test/upload',
+    fields: { public_id: publicId },
+  })),
+  getImage: vi.fn(),
+  destroyImage: vi.fn(),
+  cloudinaryUrl: vi.fn(),
+}
+
 vi.mock('@/lib/env', () => ({
   env: { R2_PUBLIC_BUCKET: 'public-bucket', R2_PRIVATE_BUCKET: 'private-bucket' },
   r2ProductsEnabled: true,
+  r2Enabled: true,
+  get cloudinaryEnabled() {
+    return flags.cloudinaryEnabled
+  },
 }))
 vi.mock('@/lib/r2', () => r2)
+vi.mock('@/lib/cloudinary', () => cloud)
 vi.mock('./productService', async (importOriginal) => {
   const original = await importOriginal<typeof import('./productService')>()
   return { ...original, ensureWorkingRevision }
@@ -100,6 +116,9 @@ beforeEach(() => {
   productFile.create.mockResolvedValue({ id: 'f-new' })
   productFile.deleteMany.mockResolvedValue({ count: 1 })
   r2.createPresignedPutUrl.mockResolvedValue('https://signed.example/put')
+  flags.cloudinaryEnabled = false
+  cloud.getImage.mockResolvedValue({ bytes: 1000, format: 'png' })
+  cloud.destroyImage.mockResolvedValue(undefined)
 })
 
 describe('requestProductUpload', () => {
@@ -126,7 +145,7 @@ describe('requestProductUpload', () => {
       48_000,
     )
     expect(keyBelongsTo(result.key, 'p1', 'DELIVERABLE')).toBe(true)
-    expect(result.url).toBe('https://signed.example/put')
+    expect(result).toMatchObject({ method: 'PUT', url: 'https://signed.example/put' })
   })
 
   test('capa vai para o bucket público', async () => {
@@ -400,4 +419,135 @@ describe('removeProductFile', () => {
 
 test('UploadRejectedError carrega o motivo', () => {
   expect(new UploadRejectedError('tooLarge').reason).toBe('tooLarge')
+})
+
+describe('capa do produto no Cloudinary', () => {
+  const UUID = '0b6f1c2e-3a4d-4e5f-8a9b-1c2d3e4f5a6b'
+  const ID = `amplifica/products/p1/cover/${UUID}`
+  const OLD_ID = 'amplifica/products/p1/cover/11111111-2222-3333-4444-555555555555'
+  const request = {
+    productId: 'p1',
+    kind: 'COVER_IMAGE' as const,
+    fileName: 'capa.png',
+    contentType: 'image/png',
+    sizeBytes: 1000,
+  }
+  const confirm = {
+    productId: 'p1',
+    kind: 'COVER_IMAGE' as const,
+    key: ID,
+    fileName: 'capa.jpg',
+  }
+
+  beforeEach(() => {
+    flags.cloudinaryEnabled = true
+    product.findFirst.mockResolvedValue(ownedProduct())
+  })
+
+  test('pedido de capa devolve POST assinado com public ID do produto', async () => {
+    const target = await requestProductUpload('s1', request)
+    expect(target.method).toBe('POST')
+    expect(target.key).toMatch(/^amplifica\/products\/p1\/cover\/[0-9a-f-]{36}$/)
+    expect(r2.createPresignedPutUrl).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ['PREVIEW_AUDIO', 'demo.mp3', 'audio/mpeg'],
+    ['DELIVERABLE', 'pack.zip', 'application/zip'],
+  ] as const)('%s continua em PUT no R2', async (kind, fileName, contentType) => {
+    const target = await requestProductUpload('s1', {
+      ...request,
+      kind,
+      fileName,
+      contentType,
+    })
+    expect(target.method).toBe('PUT')
+    expect(r2.createPresignedPutUrl).toHaveBeenCalled()
+  })
+
+  test('keyBelongsTo aceita o public ID só para capa e só do próprio produto', () => {
+    expect(keyBelongsTo(ID, 'p1', 'COVER_IMAGE')).toBe(true)
+    expect(keyBelongsTo(ID, 'p1', 'DELIVERABLE')).toBe(false)
+    expect(keyBelongsTo(ID, 'p1', 'PREVIEW_AUDIO')).toBe(false)
+    expect(keyBelongsTo(ID, 'p2', 'COVER_IMAGE')).toBe(false)
+    expect(keyBelongsTo(`${ID}.png`, 'p1', 'COVER_IMAGE')).toBe(false)
+    expect(keyBelongsTo('amplifica/products/p1/cover/../x', 'p1', 'COVER_IMAGE')).toBe(
+      false,
+    )
+  })
+
+  test('capa maior que 5 MB: apaga do Cloudinary e não grava', async () => {
+    cloud.getImage.mockResolvedValue({ bytes: 5 * MB + 1, format: 'png' })
+    await expect(confirmProductUpload('s1', confirm)).rejects.toBeInstanceOf(
+      UploadRejectedError,
+    )
+    expect(cloud.destroyImage).toHaveBeenCalledWith(ID)
+    expect(productFile.create).not.toHaveBeenCalled()
+    expect(r2.headObject).not.toHaveBeenCalled()
+  })
+
+  test('capa que não chegou ao Cloudinary: recusa sem apagar', async () => {
+    cloud.getImage.mockResolvedValue(null)
+    await expect(confirmProductUpload('s1', confirm)).rejects.toMatchObject({
+      reason: 'missing',
+    })
+    expect(cloud.destroyImage).not.toHaveBeenCalled()
+  })
+
+  test('caminho feliz grava tipo e tamanho vindos do Cloudinary', async () => {
+    cloud.getImage.mockResolvedValue({ bytes: 4321, format: 'jpg' })
+    await confirmProductUpload('s1', confirm)
+    expect(productFile.create).toHaveBeenCalledWith({
+      data: {
+        revisionId: 'r1',
+        kind: 'COVER_IMAGE',
+        r2Key: ID,
+        fileName: 'capa.jpg',
+        contentType: 'image/jpeg',
+        sizeBytes: 4321,
+      },
+      select: { id: true },
+    })
+  })
+
+  test('capa antiga ainda usada pela versão no ar não sai do Cloudinary', async () => {
+    productFile.findMany.mockResolvedValue([{ id: 'f-old', r2Key: OLD_ID }])
+    productFile.count.mockResolvedValueOnce(0).mockResolvedValueOnce(1)
+    await confirmProductUpload('s1', confirm)
+    expect(cloud.destroyImage).not.toHaveBeenCalled()
+  })
+
+  test('capa antiga sem referência sai do Cloudinary', async () => {
+    productFile.findMany.mockResolvedValue([{ id: 'f-old', r2Key: OLD_ID }])
+    productFile.count.mockResolvedValue(0)
+    await confirmProductUpload('s1', confirm)
+    expect(cloud.destroyImage).toHaveBeenCalledWith(OLD_ID)
+    expect(r2.deleteObject).not.toHaveBeenCalled()
+  })
+
+  test('capa antiga do R2 sai do R2', async () => {
+    productFile.findMany.mockResolvedValue([
+      { id: 'f-old', r2Key: 'products/p1/COVER_IMAGE/aaa-velha.png' },
+    ])
+    productFile.count.mockResolvedValue(0)
+    await confirmProductUpload('s1', confirm)
+    expect(r2.deleteObject).toHaveBeenCalledWith(
+      'public-bucket',
+      'products/p1/COVER_IMAGE/aaa-velha.png',
+    )
+  })
+
+  test('remover capa do Cloudinary sem referência apaga do Cloudinary', async () => {
+    productFile.findFirst.mockResolvedValue({
+      id: 'f1',
+      kind: 'COVER_IMAGE',
+      r2Key: ID,
+      revisionId: 'r1',
+      revision: { productId: 'p1' },
+    })
+    productFile.count.mockResolvedValue(0)
+    await removeProductFile('s1', 'f1')
+    expect(cloud.destroyImage).toHaveBeenCalledWith(ID)
+    expect(r2.deleteObject).not.toHaveBeenCalled()
+  })
 })

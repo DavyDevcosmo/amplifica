@@ -8,10 +8,27 @@ const r2 = {
   publicUrlFor: vi.fn((key: string) => `https://cdn.test/${key}`),
 }
 const envValues: { R2_PUBLIC_BUCKET?: string } = { R2_PUBLIC_BUCKET: 'public-bucket' }
+const flags = { cloudinaryEnabled: false }
+const cloud = {
+  signImageUpload: vi.fn((publicId: string) => ({
+    url: 'https://api.test/upload',
+    fields: { public_id: publicId },
+  })),
+  getImage: vi.fn(),
+  destroyImage: vi.fn(),
+  cloudinaryUrl: vi.fn((id: string, t: string) => `https://res.test/${t}/${id}`),
+}
 
 vi.mock('@/lib/prisma', () => ({ prisma: { sellerProfile } }))
-vi.mock('@/lib/env', () => ({ env: envValues }))
+vi.mock('@/lib/env', () => ({
+  env: envValues,
+  r2Enabled: true,
+  get cloudinaryEnabled() {
+    return flags.cloudinaryEnabled
+  },
+}))
 vi.mock('@/lib/r2', () => r2)
+vi.mock('@/lib/cloudinary', () => cloud)
 
 const { confirmSellerCover, coverKeyPrefix, createSellerCoverUpload } = await import(
   './sellerCoverService'
@@ -23,6 +40,9 @@ const KEY = 'seller-covers/s1/0b6f1c2e-3a4d-4e5f-8a9b-1c2d3e4f5a6b.webp'
 beforeEach(() => {
   vi.clearAllMocks()
   envValues.R2_PUBLIC_BUCKET = 'public-bucket'
+  flags.cloudinaryEnabled = false
+  cloud.getImage.mockResolvedValue({ bytes: 1000, format: 'webp' })
+  cloud.destroyImage.mockResolvedValue(undefined)
   r2.createPresignedPutUrl.mockResolvedValue('https://r2.test/put?sig=1')
   r2.headObject.mockResolvedValue({ contentLength: 1000, contentType: 'image/webp' })
   r2.deleteObject.mockResolvedValue(undefined)
@@ -43,9 +63,11 @@ describe('createSellerCoverUpload', () => {
     ['image/jpeg', 'jpg'],
     ['image/webp', 'webp'],
   ] as const)('%s gera chave seller-covers/<id>/<uuid>.%s', async (type, ext) => {
-    const { key, uploadUrl } = await createSellerCoverUpload('s1', type, 1234)
+    const target = await createSellerCoverUpload('s1', type, 1234)
+    const { key } = target
+    expect(target.method).toBe('PUT')
     expect(key).toMatch(new RegExp(`^seller-covers/s1/[0-9a-f-]{36}\\.${ext}$`))
-    expect(uploadUrl).toBe('https://r2.test/put?sig=1')
+    expect(target.url).toBe('https://r2.test/put?sig=1')
     expect(r2.createPresignedPutUrl).toHaveBeenCalledWith(
       'public-bucket',
       key,
@@ -179,5 +201,69 @@ describe('confirmSellerCover — formato da chave', () => {
     'seller-covers/s1/',
   ])('recusa %s sem tocar no R2', async (key) => {
     await expect(confirmSellerCover('s1', key)).rejects.toThrow(/não pertence/)
+  })
+})
+
+describe('capa no Cloudinary', () => {
+  const UUID = '0b6f1c2e-3a4d-4e5f-8a9b-1c2d3e4f5a6b'
+  const ID = `amplifica/seller-covers/s1/${UUID}`
+
+  beforeEach(() => {
+    flags.cloudinaryEnabled = true
+  })
+
+  test('pedido devolve POST assinado com public ID do vendedor', async () => {
+    const target = await createSellerCoverUpload('s1', 'image/png', 1234)
+    expect(target.method).toBe('POST')
+    expect(target.key).toMatch(/^amplifica\/seller-covers\/s1\/[0-9a-f-]{36}$/)
+    expect(r2.createPresignedPutUrl).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    `amplifica/seller-covers/s2/${UUID}`,
+    `${ID}.webp`,
+    'amplifica/seller-covers/s1/../s2/x',
+  ])('recusa %s sem tocar o Cloudinary', async (key) => {
+    await expect(confirmSellerCover('s1', key)).rejects.toThrow(/não pertence/)
+    expect(cloud.getImage).not.toHaveBeenCalled()
+    expect(cloud.destroyImage).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    [{ bytes: SELLER_COVER_MAX_BYTES + 1, format: 'png' }],
+    [{ bytes: 1000, format: 'gif' }],
+  ])('imagem fora da regra (%o) é apagada e nada é salvo', async (image) => {
+    cloud.getImage.mockResolvedValue(image)
+    await expect(confirmSellerCover('s1', ID)).rejects.toThrow()
+    expect(cloud.destroyImage).toHaveBeenCalledWith(ID)
+    expect(sellerProfile.update).not.toHaveBeenCalled()
+  })
+
+  test('caminho feliz grava o public ID e devolve a URL da variante sellerCover', async () => {
+    const url = await confirmSellerCover('s1', ID)
+    expect(sellerProfile.update).toHaveBeenCalledWith({
+      where: { id: 's1' },
+      data: { coverKey: ID },
+    })
+    expect(url).toBe(`https://res.test/c_fill,g_auto,w_2400,h_750/f_auto,q_auto/${ID}`)
+  })
+
+  test('capa anterior do R2 sai do R2', async () => {
+    sellerProfile.findUniqueOrThrow.mockResolvedValue({
+      coverKey: 'seller-covers/s1/velha.png',
+    })
+    await confirmSellerCover('s1', ID)
+    expect(r2.deleteObject).toHaveBeenCalledWith(
+      'public-bucket',
+      'seller-covers/s1/velha.png',
+    )
+    expect(cloud.destroyImage).not.toHaveBeenCalled()
+  })
+
+  test('capa anterior do Cloudinary sai do Cloudinary', async () => {
+    const old = 'amplifica/seller-covers/s1/11111111-2222-3333-4444-555555555555'
+    sellerProfile.findUniqueOrThrow.mockResolvedValue({ coverKey: old })
+    await confirmSellerCover('s1', ID)
+    expect(cloud.destroyImage).toHaveBeenCalledWith(old)
   })
 })
