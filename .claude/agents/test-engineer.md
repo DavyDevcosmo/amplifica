@@ -44,7 +44,7 @@ O que vai em cada ferramenta:
 ## Regras de negócio que sempre precisam de teste
 
 Ao tocar em qualquer uma destas, garanta cobertura e sinalize no relatório se faltar:
-- Comissão de 15% e isenção de fundador (0% nas 10 primeiras vendas por vendedor)
+- Comissão de 9,9% e isenção de fundador (0% nas 10 primeiras vendas por produtor)
 - Retenção de 30 dias antes de liberar saldo
 - Reembolso: 7 dias corridos, sem exigir motivo, revoga o acesso ao download
 - Compra duplicada do mesmo produto bloqueada

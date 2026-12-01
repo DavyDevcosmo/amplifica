@@ -57,7 +57,7 @@ Se a ferramenta `Skill` falhar, leia direto `.claude/skills/<nome>/SKILL.md`. Sk
 - Coluna `Json` no Prisma sempre com schema Zod correspondente.
 - Nenhum dado bancário/documento de vendedor no banco — só `stripeAccountId`.
 - Migrations já aplicadas nunca editadas (compare com `git diff` em `prisma/migrations/`).
-- Regras de negócio (comissão 15%, retenção 30 dias, reembolso, isenção de fundador) não alteradas sem confirmação explícita.
+- Regras de negócio (comissão 9,9%, retenção 30 dias, reembolso, isenção de fundador) não alteradas sem confirmação explícita.
 - DTOs em `server/dto/` antes de enviar model do Prisma ao client (sem vazar campos internos).
 - Zustand só para estado de UI — nunca como fonte de verdade de dado do banco.
 - `components/ui/` sem regra de negócio, sem chamar actions ou `fetch`.

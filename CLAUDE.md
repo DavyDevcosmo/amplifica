@@ -2,9 +2,11 @@
 
 ## Visão geral
 
-Marketplace multi-vendedor brasileiro de presets, IRs e tone match para pedaleira. O MVP lança só com guitarra, mas o banco é multi-instrumento desde o dia 1 (baixo e violão já estão planejados). Vendedores são sempre pessoa física ou CNPJ (tipo de conta escolhido no onboarding do Stripe, não no cadastro) vendendo criação técnica própria (nunca cover, cifra ou letra de música de terceiro). O produto é 100% digital: sem estoque, sem frete, sem agenda.
+Marketplace multi-produtor brasileiro de presets, IRs e tone match para pedaleira. O MVP lança só com guitarra, mas o banco é multi-instrumento desde o dia 1 (baixo e violão já estão planejados). Produtores são sempre pessoa física ou CNPJ (tipo de conta escolhido no onboarding do Stripe, não no cadastro) vendendo criação técnica própria (nunca cover, cifra ou letra de música de terceiro). O produto é 100% digital: sem estoque, sem frete, sem agenda.
 
-O que o Amplifica otimiza: confiança na compra (preview de áudio antes de pagar) e simplicidade para o vendedor (para publicar precisa estar conectado com a Stripe; o cadastro e os dados de recebimento ficam todos na Stripe). Prefira simplicidade a abstração — este é um projeto solo, desenvolvido em ritmo de fim de semana.
+O que o Amplifica otimiza: confiança na compra (preview de áudio antes de pagar) e simplicidade para o produtor (para publicar, inclusive produto grátis, precisa estar conectado com a Stripe; o cadastro e os dados de recebimento ficam todos na Stripe). Prefira simplicidade a abstração — este é um projeto solo, desenvolvido em ritmo de fim de semana.
+
+Terminologia: quem vende presets é sempre **produtor** (nunca "vendedor") em toda interface, texto e documentação voltada ao usuário. No código, nomes existentes como `seller` continuam.
 
 ## Stack
 
@@ -14,7 +16,8 @@ O que o Amplifica otimiza: confiança na compra (preview de áudio antes de paga
 - Better Auth (credenciais + verificação por código)
 - Zod (validação em toda fronteira de entrada)
 - Stripe Connect (split de pagamento, KYC hospedado)
-- Cloudflare R2 (arquivos de produto)
+- Cloudflare R2 (prévia de áudio e arquivos de produto)
+- Cloudinary (imagens públicas: foto e capa do produtor, capa do produto)
 - Biome (lint + format, um binário só)
 - Vitest + React Testing Library (unitário/integração) + Playwright (E2E)
 - pnpm (gerenciador de pacotes)

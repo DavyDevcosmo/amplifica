@@ -81,7 +81,7 @@ amplifica/
     │   │   ├── sellerQueries.ts
     │   │   └── metricsQueries.ts
     │   ├── services/               # Regras de negócio com transação, reutilizadas por várias actions/webhooks
-    │   │   ├── checkoutService.ts  #   cria pedido + libera acesso ao download + divide comissão (15%) por vendedor
+    │   │   ├── checkoutService.ts  #   cria pedido + libera acesso ao download + divide comissão (9,9%) por produtor
     │   │   └── walletService.ts    #   retenção de 30 dias, liberação de saldo, isenção de fundador
     │   └── dto/                    # Model do Prisma -> objeto serializável e seguro para o client
     │       └── productDto.ts       #   (Decimal -> number/string, remove campos internos)
