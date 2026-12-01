@@ -6,6 +6,7 @@ import { getTranslations } from 'next-intl/server'
 import { type ActionResult, fail, ok } from '@/lib/actionResult'
 import { getSession } from '@/lib/auth'
 import { invalidInputFailure, sessionExpiredFailure } from '@/lib/authErrors'
+import type { UploadTarget } from '@/lib/uploadTarget'
 import {
   type BecomeSellerInput,
   becomeSellerSchema,
@@ -73,7 +74,7 @@ export async function updateSellerProfileAction(
 
 export async function requestSellerCoverUploadAction(
   input: SellerCoverUploadInput,
-): Promise<ActionResult<{ uploadUrl: string; key: string }>> {
+): Promise<ActionResult<UploadTarget>> {
   const parsed = sellerCoverUploadSchema.safeParse(input)
   if (!parsed.success) {
     return invalidInputFailure(parsed.error.issues[0]?.message)

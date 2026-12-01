@@ -9,7 +9,7 @@ const MAX_SLUG_ATTEMPTS = 3
 
 function buildSlug(displayName: string) {
   // slugify devolve '' para nomes sem letras latinas (ex.: só emojis ou kanji)
-  const base = slugify(displayName) || 'vendedor'
+  const base = slugify(displayName) || 'produtor'
   const suffix = randomUUID().replaceAll('-', '').slice(0, 6)
   return `${base}-${suffix}`
 }

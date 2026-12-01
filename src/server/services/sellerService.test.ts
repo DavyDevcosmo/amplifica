@@ -30,10 +30,10 @@ describe('becomeSeller', () => {
     })
   })
 
-  test('nome sem letras latinas cai no slug "vendedor"', async () => {
+  test('nome sem letras latinas cai no slug "produtor"', async () => {
     findUnique.mockResolvedValue(null)
     const seller = await becomeSeller('u1', { displayName: '日本語' })
-    expect(seller.slug).toMatch(/^vendedor-[0-9a-f]{6}$/)
+    expect(seller.slug).toMatch(/^produtor-[0-9a-f]{6}$/)
   })
 
   test('se o usuário já é vendedor, devolve o perfil existente', async () => {

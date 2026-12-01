@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import * as z from 'zod'
 import { type ActionResult, fail, ok } from '@/lib/actionResult'
 import { invalidInputFailure, sessionExpiredFailure } from '@/lib/authErrors'
+import type { UploadTarget } from '@/lib/uploadTarget'
 import {
   type ConfirmProductUploadInput,
   confirmProductUploadSchema,
@@ -159,7 +160,7 @@ export async function submitProductAction(
 
 export async function requestProductUploadAction(
   input: ProductUploadInput,
-): Promise<ActionResult<{ url: string; key: string }>> {
+): Promise<ActionResult<UploadTarget>> {
   const parsed = productUploadSchema.safeParse(input)
   if (!parsed.success) return invalidInputFailure(parsed.error.issues[0]?.message)
 

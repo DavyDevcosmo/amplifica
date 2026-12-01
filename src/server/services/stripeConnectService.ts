@@ -14,7 +14,7 @@ import { getStripe } from '@/lib/stripe'
 
 export class SellerNotFoundError extends Error {
   constructor() {
-    super('Vendedor não encontrado')
+    super('Produtor não encontrado')
     this.name = 'SellerNotFoundError'
   }
 }

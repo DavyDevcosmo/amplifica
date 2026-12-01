@@ -42,7 +42,8 @@ beforeEach(() => {
   vi.resetAllMocks()
   getCurrentSeller.mockResolvedValue(sellerContext())
   createSellerCoverUpload.mockResolvedValue({
-    uploadUrl: 'https://r2.test/put',
+    method: 'PUT',
+    url: 'https://r2.test/put',
     key: KEY,
   })
   confirmSellerCover.mockResolvedValue(`https://cdn.test/${KEY}`)
@@ -55,7 +56,7 @@ describe('requestSellerCoverUploadAction', () => {
   test('sucesso: pede a URL com o id do vendedor da sessão', async () => {
     expect(await requestSellerCoverUploadAction(input)).toEqual({
       success: true,
-      data: { uploadUrl: 'https://r2.test/put', key: KEY },
+      data: { method: 'PUT', url: 'https://r2.test/put', key: KEY },
     })
     expect(createSellerCoverUpload).toHaveBeenCalledWith('s1', 'image/webp', 2048)
   })

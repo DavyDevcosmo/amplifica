@@ -97,7 +97,11 @@ describe('productActions — conta Stripe verificada', () => {
 
       test('pedir upload de arquivo continua permitido', async () => {
         getCurrentSeller.mockResolvedValue(sellerWith(status))
-        requestProductUpload.mockResolvedValue({ url: 'https://r2.test/put', key: 'k' })
+        requestProductUpload.mockResolvedValue({
+          method: 'PUT',
+          url: 'https://r2.test/put',
+          key: 'k',
+        })
         const result = await requestProductUploadAction({
           productId: 'p1',
           kind: 'DELIVERABLE',
@@ -107,7 +111,7 @@ describe('productActions — conta Stripe verificada', () => {
         })
         expect(result).toEqual({
           success: true,
-          data: { url: 'https://r2.test/put', key: 'k' },
+          data: { method: 'PUT', url: 'https://r2.test/put', key: 'k' },
         })
         expect(requestProductUpload).toHaveBeenCalledWith(
           's1',
