@@ -231,28 +231,24 @@
     },
     "by": "by {seller}",
     "byPrefix": "by",
-    "producer": "Producer"
+    "madeBy": "Made by"
   },
   "home": {
     "hero": {
-      "title": "The tone you're after",
-      "titleEnd": "is ready to play.",
-      "lead": "Presets, IRs and tone matches made by guitarists for your modeler. Hear the preview, buy and download instantly.",
-      "cta": "Listen to presets",
-      "sell": "Sell my presets",
-      "imageAlt": "Floor modeler with its screen glowing blue, showing the waveform of a tone",
-      "compat": "Presets for"
-    },
-    "trust": {
-      "label": "Guarantees",
-      "listenTitle": "Listen first",
-      "listenText": "Preview on every product",
+      "title": "Find the tone your sound",
+      "titleAccent": "was missing.",
+      "lead": "Presets, IRs and captures for your modeler or plugin. Listen before you buy and download instantly.",
+      "cta": "Explore tones",
+      "sell": "I want to sell my tones",
+      "proofLabel": "Guarantees",
+      "listenTitle": "Listen free",
+      "listenText": "before you buy",
+      "compatTitle": "Compatibility",
+      "compatText": "with your gear",
       "downloadTitle": "Instant download",
-      "downloadText": "In My purchases",
-      "refundTitle": "{days}-day refund",
-      "refundText": "Right of withdrawal",
-      "secureTitle": "Secure payment",
-      "secureText": "Processed by Stripe"
+      "downloadText": "in My purchases",
+      "pauseVideo": "Pause background video",
+      "playVideo": "Play background video"
     },
     "catalog": {
       "title": "Explore presets",
@@ -978,12 +974,14 @@
         "bioPlaceholder": "Your introduction appears here.",
         "nameFallback": "you"
       },
+      "media": {
+        "title": "Photo and cover"
+      },
       "identity": {
         "title": "Who you are",
         "displayName": "Seller name",
-        "displayNameHelp": "Your name or stage name. It appears on all your products.",
         "bio": "About you",
-        "bioHelp": "{count} of 400 characters. Tell us how long you have played, where you use your presets and how you test them.",
+        "bioCount": "{count} of 400",
         "city": "City"
       },
       "devices": {
@@ -1007,8 +1005,7 @@
       "saved": "Changes saved",
       "cover": {
         "label": "Profile cover",
-        "add": "Add cover",
-        "change": "Change cover",
+        "edit": "Change cover",
         "uploading": "Uploading…",
         "hint": "Shows at the top of your store page. Use a wide image (1600 × 500 px or larger), PNG, JPG or WEBP up to 5 MB.",
         "updated": "Cover updated.",
@@ -1271,13 +1268,20 @@
     "emptyBody": "Save presets, IRs and captures here to buy later.",
     "emptyCta": "Browse the catalog",
     "free": "Free",
-    "remove": "Remove {title} from cart",
-    "summary": "Cart total",
+    "price": "Price",
+    "remove": "Delete {title} from cart",
+    "summary": "Summary",
+    "subtotal": "Subtotal ({count, plural, one {# item} other {# items}})",
+    "include": "Include {title} in the purchase",
+    "soldBy": "Sold by:",
+    "share": "Share",
+    "shareLabel": "Share {title}",
+    "copied": "Link copied",
+    "delete": "Delete",
+    "noneSelected": "Select at least one item to check out.",
     "total": "Total",
     "checkout": "Checkout",
-    "note": "Price and availability are checked at checkout.",
     "back": "Back",
-    "continue": "Continue shopping",
     "items": "{count, plural, one {# item} other {# items}}"
   }
 }

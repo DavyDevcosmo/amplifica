@@ -24,6 +24,48 @@ describe('cartStore', () => {
     expect(useCartStore.getState().items.map((item) => item.id)).toEqual(['p2'])
   })
 
+  test('setSelected marca e desmarca sem tirar o item do carrinho', () => {
+    useCartStore.getState().toggle(PLEXI)
+    useCartStore.getState().toggle(DJENT)
+
+    useCartStore.getState().setSelected('p1', false)
+    expect(useCartStore.getState().items).toEqual([
+      { ...PLEXI, selected: false },
+      DJENT,
+    ])
+
+    useCartStore.getState().setSelected('p1', true)
+    expect(useCartStore.getState().items[0]?.selected).toBe(true)
+  })
+
+  test('fillDetails completa o que falta e nunca troca preço nem o que já tem', () => {
+    const withSeller: CartItem = {
+      ...DJENT,
+      sellerName: 'Já tinha',
+      description: 'Já tinha',
+    }
+    useCartStore.getState().toggle(PLEXI)
+    useCartStore.getState().toggle(withSeller)
+
+    useCartStore.getState().fillDetails([
+      { slug: 'plexi', description: 'Nova', sellerName: 'Davi', sellerSlug: 'davi' },
+      { slug: 'djent', description: 'Outra', sellerName: 'Outro' },
+    ])
+
+    const [plexi, djent] = useCartStore.getState().items
+    expect(plexi).toMatchObject({
+      priceCents: 2990,
+      description: 'Nova',
+      sellerName: 'Davi',
+      sellerSlug: 'davi',
+    })
+    expect(djent).toMatchObject({
+      priceCents: 4990,
+      description: 'Já tinha',
+      sellerName: 'Já tinha',
+    })
+  })
+
   test('remove e clear', () => {
     useCartStore.getState().toggle(PLEXI)
     useCartStore.getState().toggle(DJENT)

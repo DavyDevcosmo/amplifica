@@ -123,6 +123,18 @@ export async function getPublishedProducts(limit = 8): Promise<ProductCardData[]
   return rows.map(toCard)
 }
 
+/** Cards dos produtos publicados com estes slugs (carrinho local). Slug fora do ar some. */
+export async function getPublishedCardsBySlugs(
+  slugs: string[],
+): Promise<ProductCardData[]> {
+  if (slugs.length === 0) return []
+  const rows = await prisma.product.findMany({
+    where: { ...LIVE_PRODUCT, slug: { in: slugs } },
+    select: cardSelect,
+  })
+  return rows.map(toCard)
+}
+
 /** Outros produtos publicados; os da mesma pedaleira primeiro. */
 export async function getRelatedPublishedProducts(
   product: Pick<ProductCardData, 'slug' | 'brand'>,

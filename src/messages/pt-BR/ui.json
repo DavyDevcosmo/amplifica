@@ -231,28 +231,24 @@
     },
     "by": "por {seller}",
     "byPrefix": "por",
-    "producer": "Produtor"
+    "madeBy": "Feito por"
   },
   "home": {
     "hero": {
-      "title": "O timbre que você procura",
-      "titleEnd": "já está pronto.",
-      "lead": "Presets, IRs e tone match criados por guitarristas para a sua pedaleira. Ouça a prévia, compre e baixe na hora.",
-      "cta": "Ouvir os presets",
-      "sell": "Vender meus presets",
-      "imageAlt": "Pedaleira de chão com a tela acesa em azul mostrando a forma de onda de um timbre",
-      "compat": "Presets para"
-    },
-    "trust": {
-      "label": "Garantias",
-      "listenTitle": "Ouça antes",
-      "listenText": "Prévia em todo produto",
-      "downloadTitle": "Download na hora",
-      "downloadText": "Em Minhas compras",
-      "refundTitle": "Reembolso em {days} dias",
-      "refundText": "Direito de arrependimento",
-      "secureTitle": "Pagamento seguro",
-      "secureText": "Processado pela Stripe"
+      "title": "Encontre o timbre que faltava no",
+      "titleAccent": "seu som.",
+      "lead": "Presets, IRs e captures para a sua pedaleira ou plugin. Ouça antes de comprar e baixe na hora.",
+      "cta": "Explorar timbres",
+      "sell": "Quero vender meus timbres",
+      "proofLabel": "Garantias",
+      "listenTitle": "Ouça grátis",
+      "listenText": "antes da compra",
+      "compatTitle": "Compatibilidade",
+      "compatText": "com seu equipamento",
+      "downloadTitle": "Download imediato",
+      "downloadText": "em Minhas compras",
+      "pauseVideo": "Pausar vídeo de fundo",
+      "playVideo": "Tocar vídeo de fundo"
     },
     "catalog": {
       "title": "Explore os presets",
@@ -978,12 +974,14 @@
         "bioPlaceholder": "Sua apresentação aparece aqui.",
         "nameFallback": "você"
       },
+      "media": {
+        "title": "Foto e capa"
+      },
       "identity": {
         "title": "Quem é você",
         "displayName": "Nome de produtor",
-        "displayNameHelp": "Seu nome ou nome artístico. Aparece em todos os seus produtos.",
         "bio": "Sobre você",
-        "bioHelp": "{count} de 400 caracteres. Conte há quanto tempo toca, onde usa seus presets e como testa.",
+        "bioCount": "{count} de 400",
         "city": "Cidade"
       },
       "devices": {
@@ -1007,8 +1005,7 @@
       "saved": "Alterações salvas",
       "cover": {
         "label": "Capa do perfil",
-        "add": "Adicionar capa",
-        "change": "Trocar capa",
+        "edit": "Alterar capa",
         "uploading": "Enviando…",
         "hint": "Aparece no topo da sua página na loja. Use uma imagem larga (1600 × 500 px ou maior), PNG, JPG ou WEBP de até 5 MB.",
         "updated": "Capa atualizada.",
@@ -1271,13 +1268,20 @@
     "emptyBody": "Guarde presets, IRs e captures aqui para comprar depois.",
     "emptyCta": "Explorar o catálogo",
     "free": "Grátis",
-    "remove": "Remover {title} do carrinho",
-    "summary": "Total do carrinho",
+    "price": "Preço",
+    "remove": "Excluir {title} do carrinho",
+    "summary": "Resumo",
+    "subtotal": "Subtotal ({count, plural, one {# item} other {# itens}})",
+    "include": "Incluir {title} na compra",
+    "soldBy": "Vendido por:",
+    "share": "Compartilhar",
+    "shareLabel": "Compartilhar {title}",
+    "copied": "Link copiado",
+    "delete": "Excluir",
+    "noneSelected": "Marque ao menos um item para finalizar.",
     "total": "Total",
     "checkout": "Finalizar compra",
-    "note": "O preço e a disponibilidade são conferidos ao finalizar.",
     "back": "Voltar",
-    "continue": "Continuar comprando",
     "items": "{count, plural, one {# item} other {# itens}}"
   }
 }

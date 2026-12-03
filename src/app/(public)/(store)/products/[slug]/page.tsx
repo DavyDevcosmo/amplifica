@@ -161,6 +161,12 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
                 slug={product.slug}
                 title={product.title}
                 coverUrl={product.coverUrl}
+                description={product.description}
+                seller={{
+                  name: product.seller.name,
+                  slug: product.seller.slug,
+                  avatarUrl: product.seller.avatarUrl,
+                }}
                 signedIn={Boolean(session)}
                 priceCents={product.priceCents}
                 compareAtCents={product.compareAtCents}
@@ -288,7 +294,7 @@ export default async function ProductPage({ params }: PageProps<'/products/[slug
               <ArrowRightIcon aria-hidden className="size-4" />
             </Link>
           </div>
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16.5rem),1fr))] gap-x-5 gap-y-6">
             {related.map((item) => (
               <li key={item.slug}>
                 <ProductCard product={item} />

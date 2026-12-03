@@ -23,8 +23,12 @@ vi.mock('@/lib/r2', () => ({
   publicUrlFor: (key: string) => `https://cdn.test/${key}`,
 }))
 
-const { getPublishedProducts, getRelatedPublishedProducts, getPublishedProductDetail } =
-  await import('./storefrontQueries')
+const {
+  getPublishedCardsBySlugs,
+  getPublishedProducts,
+  getRelatedPublishedProducts,
+  getPublishedProductDetail,
+} = await import('./storefrontQueries')
 
 const LIVE_WHERE = {
   status: 'PUBLISHED',
@@ -54,6 +58,25 @@ beforeEach(() => {
   groupBy.mockReset()
   groupBy.mockResolvedValue([])
   flags.r2Enabled = true
+})
+
+describe('getPublishedCardsBySlugs', () => {
+  test('só os slugs pedidos, só produto no ar, e vazio não consulta o banco', async () => {
+    findMany.mockResolvedValue([row()])
+
+    const cards = await getPublishedCardsBySlugs(['plexi'])
+
+    expect(findMany.mock.calls[0][0].where).toEqual({
+      ...LIVE_WHERE,
+      slug: { in: ['plexi'] },
+    })
+    expect(cards).toHaveLength(1)
+    expect(cards[0]).toMatchObject({ slug: 'plexi', sellerName: 'Davi Timbres' })
+
+    findMany.mockClear()
+    expect(await getPublishedCardsBySlugs([])).toEqual([])
+    expect(findMany).not.toHaveBeenCalled()
+  })
 })
 
 describe('getPublishedProducts', () => {

@@ -22,6 +22,8 @@ export function BuyPanel({
   slug,
   title,
   coverUrl,
+  description,
+  seller,
   signedIn,
   priceCents,
   compareAtCents,
@@ -31,6 +33,9 @@ export function BuyPanel({
   slug: string
   title: string
   coverUrl?: string
+  // Vão junto para o carrinho, que mostra descrição e produtor em cada linha.
+  description?: string
+  seller?: { name: string; slug: string; avatarUrl?: string }
   signedIn: boolean
   priceCents: number
   compareAtCents?: number
@@ -51,7 +56,18 @@ export function BuyPanel({
       router.push(`/login?callbackUrl=${encodeURIComponent(`/products/${slug}`)}`)
       return
     }
-    toggle({ id: productId, slug, title, priceCents, coverUrl })
+    toggle({
+      id: productId,
+      slug,
+      title,
+      priceCents,
+      coverUrl,
+      description,
+      compareAtCents,
+      sellerName: seller?.name,
+      sellerSlug: seller?.slug,
+      sellerAvatarUrl: seller?.avatarUrl,
+    })
   }
 
   return (
