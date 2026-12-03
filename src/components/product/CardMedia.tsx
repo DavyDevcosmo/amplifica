@@ -10,18 +10,29 @@ import { waveformHeights } from '@/lib/waveform'
 // (storage fora do ar) também cai na forma de onda, em vez do ícone quebrado.
 const BARS = 36
 const THUMB_BARS = 11
+// Capa grande: poucas barras, mais grossas (36 barras finas viram uma faixa de
+// cerca no card largo).
+const BLEED_BARS = 16
 
 export function CardMedia({
   seed,
   coverUrl,
   compact = false,
   thumb = false,
+  bleed = false,
+  fill = false,
   children,
 }: {
   seed: string
   coverUrl?: string
   // Faixa baixa: a imagem só ajuda a achar a pedaleira.
   compact?: boolean
+  // Capa grande (2:1 no celular, 16:10 daí em diante) de ponta a ponta no topo do card. Sem raio próprio: o
+  // card recorta os cantos com overflow-hidden.
+  bleed?: boolean
+  // Preenche o espaço que o pai der (capa ao lado do conteúdo, como no carrinho).
+  // Sem raio próprio; o pai recorta.
+  fill?: boolean
   // Miniatura quadrada ao lado do título.
   thumb?: boolean
   children?: ReactNode
@@ -39,9 +50,13 @@ export function CardMedia({
         'relative shrink-0 overflow-hidden bg-marinho',
         thumb
           ? 'size-16 rounded-xl'
-          : compact
-            ? 'aspect-16/7 rounded-xl'
-            : 'aspect-16/10 rounded-[14px]',
+          : fill
+            ? 'size-full'
+            : bleed
+              ? 'aspect-2/1 sm:aspect-16/10'
+              : compact
+                ? 'aspect-16/7 rounded-xl'
+                : 'aspect-16/10 rounded-[14px]',
       )}
     >
       {coverUrl && !failed ? (
@@ -59,10 +74,13 @@ export function CardMedia({
           aria-hidden
           className={cn(
             'absolute inset-0 flex items-center',
-            thumb ? 'gap-px px-2' : 'gap-0.5 px-4',
+            thumb ? 'gap-px px-2' : bleed || fill ? 'gap-1 px-5' : 'gap-0.5 px-4',
           )}
         >
-          {waveformHeights(seed, thumb ? THUMB_BARS : BARS).map((height, index) => (
+          {waveformHeights(
+            seed,
+            thumb ? THUMB_BARS : bleed || fill ? BLEED_BARS : BARS,
+          ).map((height, index) => (
             <span
               // biome-ignore lint/suspicious/noArrayIndexKey: barras fixas, nunca reordenam
               key={index}

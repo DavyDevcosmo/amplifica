@@ -141,14 +141,14 @@ describe('ProductCard', () => {
     expect(screen.getByText(label)).toBeInTheDocument()
   })
 
-  test('mostra o cartão do produtor (nome e cidade) quando há sellerName; sem, não mostra', () => {
+  test('mostra "Feito por" e o nome do produtor quando há sellerName; sem, não mostra', () => {
     const withSeller = renderWithIntl(<ProductCard product={PAID} />)
     expect(screen.getByText('Davi Timbres')).toBeInTheDocument()
-    expect(screen.getByText('Produtor')).toBeInTheDocument()
+    expect(screen.getByText('Feito por')).toBeInTheDocument()
     withSeller.unmount()
 
     renderWithIntl(<ProductCard product={{ ...PAID, sellerName: undefined }} />)
-    expect(screen.queryByText('Produtor')).not.toBeInTheDocument()
+    expect(screen.queryByText('Feito por')).not.toBeInTheDocument()
     expect(screen.queryByText('Davi Timbres')).not.toBeInTheDocument()
   })
 
@@ -186,7 +186,7 @@ describe('ProductCard', () => {
     expect(screen.getByText('Davi Timbres')).toBeInTheDocument()
   })
 
-  test('mostra a cidade do produtor no lugar de "Produtor" e a foto quando existe', () => {
+  test('não mostra a cidade do produtor e mostra a foto quando existe', () => {
     const { container } = renderWithIntl(
       <ProductCard
         product={{
@@ -197,7 +197,7 @@ describe('ProductCard', () => {
       />,
     )
 
-    expect(screen.getByText('Campinas')).toBeInTheDocument()
+    expect(screen.queryByText('Campinas')).not.toBeInTheDocument()
     expect(screen.queryByText('Produtor')).not.toBeInTheDocument()
     expect(
       container.querySelector('img[src="https://cdn.test/davi.webp"]'),

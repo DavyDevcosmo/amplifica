@@ -25,6 +25,15 @@ afterEach(() => {
 })
 
 describe('CardMedia', () => {
+  test('bleed desenha a capa baixa no celular e 16:10 em telas maiores, sem raio próprio', () => {
+    const { container } = render(<CardMedia seed="plexi" coverUrl={COVER} bleed />)
+
+    const frame = container.firstElementChild
+    expect(frame).toHaveClass('aspect-2/1', 'sm:aspect-16/10')
+    expect(frame).not.toHaveClass('rounded-xl')
+    expect(frame).not.toHaveClass('rounded-[14px]')
+  })
+
   test('com coverUrl mostra a capa decorativa e não a forma de onda', () => {
     const { container } = render(<CardMedia seed="plexi" coverUrl={COVER} />)
 
