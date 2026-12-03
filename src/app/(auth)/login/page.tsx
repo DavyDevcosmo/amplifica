@@ -35,7 +35,11 @@ export default async function LoginPage({
       {googleOAuthEnabled && <SocialSignIn callbackUrl={callbackUrl} />}
       <AuthSwitchPrompt
         prompt={t('noAccount')}
-        href="/signup"
+        href={
+          callbackUrl
+            ? `/signup?callbackUrl=${encodeURIComponent(callbackUrl)}`
+            : '/signup'
+        }
         action={t('createAccount')}
       />
     </div>

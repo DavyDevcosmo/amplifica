@@ -58,6 +58,25 @@ describe('VerifyEmailForm', () => {
     })
   })
 
+  test('repassa o callbackUrl à action para voltar à página de origem', async () => {
+    vi.mocked(verifyEmailAction).mockResolvedValue({ success: true, data: null })
+    const user = userEvent.setup()
+    renderWithIntl(<VerifyEmailForm callbackUrl="/products/plexi" />)
+
+    const otpInput = document.querySelector(
+      'input[autocomplete="one-time-code"]',
+    ) as HTMLElement
+    await user.type(otpInput, '123456')
+    await user.click(screen.getByRole('button', { name: 'Confirmar e-mail' }))
+
+    await waitFor(() => {
+      expect(verifyEmailAction).toHaveBeenCalledWith(
+        { email: 'user@example.com', otp: '123456' },
+        '/products/plexi',
+      )
+    })
+  })
+
   test('desabilita o reenvio durante os 60s de cooldown', async () => {
     vi.useFakeTimers()
     useAuthFlowStore.setState({ resendAvailableAt: Date.now() + 60_000 })

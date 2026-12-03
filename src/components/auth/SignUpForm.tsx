@@ -17,10 +17,11 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field'
+import { safeCallbackUrl } from '@/lib/utils'
 import { signUpFormSchema } from '@/schemas/authSchema'
 import { useAuthFlowStore } from '@/stores/authFlowStore'
 
-export function SignUpForm() {
+export function SignUpForm({ callbackUrl }: { callbackUrl?: string }) {
   const t = useTranslations('auth.signUp')
   const tShared = useTranslations('auth.shared')
   const translateIssue = useIssueTranslator()
@@ -64,7 +65,11 @@ export function SignUpForm() {
       setPendingEmail(result.data.email)
       setResendAvailableAt(Date.now() + 60_000)
       startOtpWindow()
-      router.push('/signup/verify')
+      router.push(
+        callbackUrl
+          ? `/signup/verify?callbackUrl=${encodeURIComponent(safeCallbackUrl(callbackUrl))}`
+          : '/signup/verify',
+      )
     })
   }
 

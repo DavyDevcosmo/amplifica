@@ -100,3 +100,40 @@ describe('SignUpForm', () => {
     expect(useAuthFlowStore.getState().pendingEmail).toBe('user@example.com')
   })
 })
+
+describe('SignUpForm - callbackUrl', () => {
+  async function submitValid(callbackUrl?: string) {
+    vi.mocked(signUpAction).mockResolvedValue({
+      success: true,
+      data: { email: 'user@example.com' },
+    })
+    const user = userEvent.setup()
+    renderWithIntl(<SignUpForm callbackUrl={callbackUrl} />)
+    await fillForm(user)
+    await user.click(screen.getByRole('button', { name: 'Criar conta' }))
+  }
+
+  test('leva o callbackUrl para a verificação', async () => {
+    await submitValid('/products/plexi')
+
+    await waitFor(() =>
+      expect(pushMock).toHaveBeenCalledWith(
+        '/signup/verify?callbackUrl=%2Fproducts%2Fplexi',
+      ),
+    )
+  })
+
+  test('sem callbackUrl vai direto para /signup/verify', async () => {
+    await submitValid()
+
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/signup/verify'))
+  })
+
+  test('callbackUrl externo vira /', async () => {
+    await submitValid('//evil.com')
+
+    await waitFor(() =>
+      expect(pushMock).toHaveBeenCalledWith('/signup/verify?callbackUrl=%2F'),
+    )
+  })
+})

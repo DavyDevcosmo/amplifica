@@ -26,7 +26,7 @@ export default async function SellPage() {
   const t = await getTranslations('sell')
   // Quem já tem conta segue pro painel de vendedor (onboarding ainda não
   // existe); quem não tem, cria a conta primeiro.
-  const ctaHref = session ? '/seller' : '/signup'
+  const ctaHref = session ? '/seller' : '/signup?callbackUrl=%2FbecomeSeller'
 
   // Card de exemplo do Programa Fundador: mostra como o produto aparece na loja.
   const exampleCard: ProductCardData = {

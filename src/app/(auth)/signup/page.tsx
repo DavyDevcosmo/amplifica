@@ -11,15 +11,28 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('signUp') }
 }
 
-export default async function SignUpPage() {
+export default async function SignUpPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ callbackUrl?: string }>
+}) {
   const t = await getTranslations('auth.signUp')
+  const { callbackUrl } = await searchParams
 
   return (
     <div className="flex flex-col gap-(--auth-section-gap)">
       <AuthHeading title={t('title')} description={t('description')} />
-      <SignUpForm />
-      {googleOAuthEnabled && <SocialSignIn />}
-      <AuthSwitchPrompt prompt={t('haveAccount')} href="/login" action={t('signIn')} />
+      <SignUpForm callbackUrl={callbackUrl} />
+      {googleOAuthEnabled && <SocialSignIn callbackUrl={callbackUrl} />}
+      <AuthSwitchPrompt
+        prompt={t('haveAccount')}
+        href={
+          callbackUrl
+            ? `/login?callbackUrl=${encodeURIComponent(callbackUrl)}`
+            : '/login'
+        }
+        action={t('signIn')}
+      />
     </div>
   )
 }
