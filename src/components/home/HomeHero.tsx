@@ -1,98 +1,108 @@
-import Image from 'next/image'
+import { HeadphonesIcon, PlayIcon, ShieldCheckIcon, ZapIcon } from 'lucide-react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import { HeroStage } from '@/components/home/HeroStage'
-import { PEDALBOARD_BRANDS } from '@/components/product/productTypes'
+import { HeroVideo } from '@/components/home/HeroVideo'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import pedalImage from '../../../public/images/home-hero-pedal.webp'
-import vortexImage from '../../../public/images/home-hero-vortex.webp'
 
-// Hero da home: fala com quem compra. Texto à esquerda, fechado por um fio e a
-// lista de pedaleiras atendidas; à direita, a pedaleira recortada na frente de
-// uma gravura (traço claro com alfa, sem blend, pra sobreviver ao 3D). As duas
-// camadas ficam num palco que inclina com o mouse (HeroStage) e se separam com
-// o scroll (.hero-vortex / .hero-pedal em globals.css). As duas imagens
-// carregam cedo e com prioridade: o LCP é a pedaleira no desktop e a espiral
-// no celular, então nenhuma das duas pode ser lazy (e preload não serve pra
-// LCP que muda com a tela).
+const CTA =
+  'h-14 rounded-full px-7 text-[1.0625rem] font-semibold focus-visible:ring-celeste focus-visible:ring-offset-2 focus-visible:ring-offset-noite'
+
+// Hero da home: fala com quem compra, em uma frase e uma imagem. Fundo noite;
+// à direita, o vídeo das mãos na guitarra sob luz de palco, que some no fundo
+// pela esquerda (atrás do texto) e por cima (na emenda com o cabeçalho
+// escuro da home). No celular a ordem é título, texto, botões, vídeo e
+// garantias. No desktop, cabeçalho + hero ocupam a tela inteira: 9.75rem é a
+// altura do StoreHeader a partir de lg (mudou o header, ajuste aqui). No
+// celular o conteúdo empilhado já passa de uma tela. As garantias são verdades do produto: prévia grátis,
+// compatibilidade por equipamento e download em Minhas compras.
 export async function HomeHero() {
   const t = await getTranslations('home.hero')
+
+  const proof = [
+    {
+      key: 'listen',
+      Icon: HeadphonesIcon,
+      title: t('listenTitle'),
+      text: t('listenText'),
+    },
+    {
+      key: 'compat',
+      Icon: ShieldCheckIcon,
+      title: t('compatTitle'),
+      text: t('compatText'),
+    },
+    {
+      key: 'download',
+      Icon: ZapIcon,
+      title: t('downloadTitle'),
+      text: t('downloadText'),
+    },
+  ]
 
   return (
     <section
       aria-labelledby="hero-titulo"
-      className="overflow-hidden bg-noite-2 text-white"
+      className="relative isolate flex flex-col overflow-hidden bg-noite text-white lg:min-h-[calc(100svh-9.75rem)]"
     >
-      <div className="mx-auto grid max-w-340 items-center gap-y-12 px-4 pt-14 pb-16 lg:min-h-160 lg:grid-cols-[1.25fr_1fr] lg:gap-x-6 lg:px-8 lg:py-16">
-        <div className="relative z-10 flex flex-col items-start">
+      {/* Os blocos de texto ocupam a largura toda por cima do vídeo: sem
+          pointer-events neles, o botão de pausar continua clicável. */}
+      <div className="relative z-10 mx-auto w-full max-w-340 px-4 pt-8 lg:pointer-events-none lg:grid lg:flex-1 lg:content-center lg:px-8 lg:pt-[clamp(2.5rem,7vh,5rem)]">
+        <div className="lg:pointer-events-auto lg:max-w-[min(43.75rem,48vw)]">
           <h1
             id="hero-titulo"
-            className="max-w-[13em] font-display text-[2.25rem] leading-[1.06] text-balance sm:text-[3.25rem] lg:text-[3.75rem]"
+            className="text-[clamp(2.625rem,5vw,5rem)] leading-none font-[640] tracking-[-0.03em] text-balance [font-stretch:106%]"
           >
-            {/* Uma frase por bloco: a primeira pesa, a segunda responde mais leve.
-                Largura em em, não ch: ch muda com a fonte e o título
-                quebraria diferente no fallback (CLS). */}
-            <span className="block">{t('title')}</span>{' '}
-            <span className="mt-1 block font-normal! text-nevoa">{t('titleEnd')}</span>
+            {t('title')}{' '}
+            <span className="whitespace-nowrap text-azul-claro">
+              {t('titleAccent')}
+            </span>
           </h1>
-          <p className="mt-7 max-w-[46ch] text-base leading-[1.7] text-pretty text-nevoa/85 lg:mt-8 lg:text-[1.0625rem]">
+          <p className="mt-5 max-w-[30em] text-[clamp(1.0625rem,1.35vw,1.25rem)] leading-[1.55] text-pretty text-nevoa lg:mt-7">
             {t('lead')}
           </p>
-          <div className="mt-10 flex flex-wrap gap-3 lg:mt-11">
+          <div className="mt-7 flex flex-col gap-3.5 sm:flex-row sm:flex-wrap lg:mt-10">
             <Link
-              href="/#catalogo"
-              className={cn(
-                buttonVariants({ size: 'pill-lg' }),
-                'focus-visible:ring-celeste focus-visible:ring-offset-2 focus-visible:ring-offset-noite',
-              )}
+              href="/products"
+              className={cn(buttonVariants({ size: 'lg' }), CTA, 'gap-3')}
             >
+              <PlayIcon aria-hidden className="size-4.5" fill="currentColor" />
               {t('cta')}
             </Link>
             <Link
-              href="/#vender"
+              href="/sell"
               className={cn(
-                buttonVariants({ variant: 'outline-strong', size: 'pill-lg' }),
-                'border-white/35 text-white hover:bg-white/8 focus-visible:ring-celeste focus-visible:ring-offset-2 focus-visible:ring-offset-noite',
+                buttonVariants({ variant: 'outline-strong', size: 'lg' }),
+                CTA,
+                'border-white/70 text-white hover:bg-white/8',
               )}
             >
               {t('sell')}
             </Link>
           </div>
-
-          {/* Fecho do bloco: a primeira dúvida de quem compra é "funciona na
-              minha?". Fio fino + marcas em texto, sem logo. */}
-          <div className="mt-12 w-full max-w-[34rem] border-t border-white/12 pt-5 lg:mt-14">
-            <p className="text-[0.8125rem] font-medium text-celeste">{t('compat')}</p>
-            <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-[0.9375rem] font-semibold text-white/90 [font-stretch:112%]">
-              {PEDALBOARD_BRANDS.map((brand) => (
-                <li key={brand}>{brand}</li>
-              ))}
-            </ul>
-          </div>
         </div>
+      </div>
 
-        <HeroStage className="relative mx-auto aspect-square w-full max-w-88 sm:max-w-120 lg:max-w-136">
-          <Image
-            src={vortexImage}
-            alt=""
-            aria-hidden
-            loading="eager"
-            fetchPriority="high"
-            sizes="(min-width: 1024px) 900px, (min-width: 640px) 760px, 560px"
-            className="hero-vortex absolute top-[-22%] left-[42%] w-[175%] max-w-none -translate-x-1/2 opacity-45 [mask-image:radial-gradient(circle_closest-side,black_40%,transparent_100%)]"
-          />
-          <div className="hero-pedal absolute inset-0 [transform:translateZ(60px)]">
-            <Image
-              src={pedalImage}
-              alt={t('imageAlt')}
-              loading="eager"
-              fetchPriority="high"
-              sizes="(min-width: 1024px) 680px, (min-width: 640px) 600px, 440px"
-              className="absolute top-[60%] left-1/2 w-[112%] max-w-none -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_28px_32px_rgb(0_0_0/0.55)] sm:w-[128%]"
-            />
-          </div>
-        </HeroStage>
+      <HeroVideo className="mt-6 aspect-[4/3.4] lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:aspect-auto lg:w-[min(62%,65rem)]" />
+
+      <div className="relative z-10 mx-auto w-full max-w-340 px-4 pt-6 pb-8 lg:pointer-events-none lg:px-8 lg:pt-10 lg:pb-[clamp(2.5rem,6vh,4.5rem)]">
+        <ul
+          aria-label={t('proofLabel')}
+          className="grid gap-3.5 text-[0.9375rem] leading-[1.3] lg:pointer-events-auto lg:flex lg:w-fit lg:flex-wrap lg:gap-0"
+        >
+          {proof.map(({ key, Icon, title, text }) => (
+            <li
+              key={key}
+              className="flex items-center gap-3 lg:px-6 lg:py-1.5 lg:first:pl-0 lg:[&+&]:border-l lg:[&+&]:border-white/16"
+            >
+              <Icon aria-hidden strokeWidth={1.8} className="size-6.5 shrink-0" />
+              <span className="flex flex-col">
+                <strong className="font-semibold">{title}</strong>
+                <span className="text-celeste">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

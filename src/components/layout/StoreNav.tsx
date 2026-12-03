@@ -11,9 +11,12 @@ import { cn } from '@/lib/utils'
 export function StoreNav({
   className,
   isSeller = false,
+  onDark = false,
 }: {
   className?: string
   isSeller?: boolean
+  // Sobre o cabeçalho noite da home: links em névoa, branco no hover.
+  onDark?: boolean
 }) {
   const t = useTranslations('nav')
   const pathname = usePathname()
@@ -28,7 +31,10 @@ export function StoreNav({
             href={item.href}
             aria-current={current ? 'page' : undefined}
             className={cn(
-              'relative inline-flex min-h-11 items-center rounded-sm text-[0.9375rem] outline-none transition-colors hover:text-azul focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:hover:text-azul-claro',
+              'relative inline-flex min-h-11 items-center rounded-sm text-[0.9375rem] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2',
+              onDark
+                ? 'text-nevoa hover:text-white focus-visible:ring-celeste focus-visible:ring-offset-noite'
+                : 'hover:text-azul focus-visible:ring-ring dark:hover:text-azul-claro',
               current ? 'font-bold' : 'font-medium',
             )}
           >
@@ -36,7 +42,10 @@ export function StoreNav({
             {current && (
               <span
                 aria-hidden
-                className="absolute inset-x-0 bottom-1 h-0.5 rounded-full bg-azul dark:bg-azul-claro"
+                className={cn(
+                  'absolute inset-x-0 bottom-1 h-0.5 rounded-full',
+                  onDark ? 'bg-azul-claro' : 'bg-azul dark:bg-azul-claro',
+                )}
               />
             )}
           </Link>

@@ -319,34 +319,19 @@
 }
 
 /*
- * Hero da home: enquanto a página rola pelo primeiro viewport, a gravura gira
- * devagar e a pedaleira sobe um pouco, descolando dela. Só onde há
- * animation-timeline e sem movimento reduzido; nos outros casos fica parado.
+ * Vídeo da hero da home: o topo some no cabeçalho escuro (sem linha de
+ * emenda). Do lg em diante, o lado esquerdo também some atrás do título.
  */
-@keyframes hero-vortex-spin {
-  to {
-    rotate: 35deg;
-  }
+.hero-video {
+  mask-image: linear-gradient(180deg, transparent 0, #000 22%);
 }
 
-@keyframes hero-pedal-lift {
-  to {
-    translate: 0 -48px;
-  }
-}
-
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-vortex {
-      animation: hero-vortex-spin linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
-    .hero-pedal {
-      animation: hero-pedal-lift linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
+@media (min-width: 64rem) {
+  .hero-video {
+    mask-image:
+      linear-gradient(90deg, transparent 0, rgb(0 0 0 / 0.6) 18%, #000 42%),
+      linear-gradient(180deg, transparent 0, rgb(0 0 0 / 0.45) 12%, #000 30%);
+    mask-composite: intersect;
   }
 }
 

@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 
 // Cor dos botões por superfície. O `!` vence o `hover:text-foreground` do
 // variant ghost, que no escuro deixaria o ícone branco sobre o painel branco.
-const TONE_CLASS = {
+export const HEADER_TONE_CLASS = {
   // segue o tema (fundo da página)
   auto: '',
   // sobre marinho/preto, nos dois temas
@@ -19,14 +19,14 @@ export function HeaderPreferences({
   labelled = false,
   className,
 }: {
-  tone?: keyof typeof TONE_CLASS
+  tone?: keyof typeof HEADER_TONE_CLASS
   labelled?: boolean
   className?: string
 }) {
   return (
     <div className={cn('flex items-center', className)}>
-      <ThemeToggle className={TONE_CLASS[tone]} labelled={labelled} />
-      <LanguageSwitcher className={TONE_CLASS[tone]} labelled={labelled} />
+      <ThemeToggle className={HEADER_TONE_CLASS[tone]} labelled={labelled} />
+      <LanguageSwitcher className={HEADER_TONE_CLASS[tone]} labelled={labelled} />
     </div>
   )
 }

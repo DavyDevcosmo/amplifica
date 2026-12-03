@@ -19,7 +19,7 @@ test('home: hero com h1 e estado "ainda não há produtos" levando a /sell', asy
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'O timbre que você procura já está pronto.',
+      name: 'Encontre o timbre que faltava no seu som.',
     }),
   ).toBeVisible()
   // deslogado: o cabeçalho flutuante oferece "Entrar", não "Minha conta"
