@@ -65,7 +65,7 @@ export default async function ProductsPage({
             ) : (
               <>
                 <h2 className="sr-only">{t('productsHeading')}</h2>
-                <ul className="mt-10 grid grid-cols-[repeat(auto-fill,minmax(14.5rem,1fr))] gap-x-5 gap-y-7">
+                <ul className="mt-10 grid grid-cols-[repeat(auto-fill,minmax(min(100%,16.5rem),1fr))] gap-x-5 gap-y-6">
                   {data.items.map((product) => (
                     <li key={product.id}>
                       <ProductCard

@@ -80,7 +80,7 @@ export default async function ProducerPage({
             {t('products', { name: producer.name })}
           </h2>
           {producer.products.length > 0 ? (
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16.5rem),1fr))] gap-x-5 gap-y-6">
               {producer.products.map((product) => (
                 <li key={product.slug}>
                   <ProductCard product={product} />

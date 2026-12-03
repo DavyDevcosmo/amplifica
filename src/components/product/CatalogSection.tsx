@@ -56,7 +56,7 @@ export function CatalogSection({ products }: { products: ProductCardData[] }) {
                 {t('seeAll')}
               </Link>
             </div>
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16.5rem),1fr))] gap-x-5 gap-y-6">
               {products.map((product) => (
                 <li key={product.slug}>
                   <ProductCard product={product} />
