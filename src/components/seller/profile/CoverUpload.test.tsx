@@ -77,16 +77,20 @@ afterEach(() => {
 })
 
 describe('CoverUpload', () => {
-  test('sem capa: mostra "Adicionar capa" e a dica de formato', () => {
+  test('sem capa: mostra o lápis "Alterar capa" e a dica de formato', () => {
     setup()
-    expect(screen.getByRole('button', { name: 'Adicionar capa' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Alterar capa' })).toHaveAttribute(
+      'title',
+      'Alterar capa',
+    )
+    expect(screen.queryByRole('button', { name: 'Adicionar capa' })).toBeNull()
     expect(screen.getByText(/PNG, JPG ou WEBP de até 5 MB/)).toBeInTheDocument()
     expect(document.querySelector('img')).toBeNull()
   })
 
-  test('com capa: mostra a imagem atual e "Trocar capa"', () => {
+  test('com capa: mostra a imagem atual e o mesmo lápis', () => {
     setup('https://cdn.test/atual.webp')
-    expect(screen.getByRole('button', { name: 'Trocar capa' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Alterar capa' })).toBeInTheDocument()
     expect(document.querySelector('img')).toHaveAttribute(
       'src',
       'https://cdn.test/atual.webp',
@@ -98,10 +102,10 @@ describe('CoverUpload', () => {
     expect(fileInput()).toHaveAttribute('accept', 'image/png,image/jpeg,image/webp')
   })
 
-  test('o botão abre o seletor de arquivo', async () => {
+  test('o lápis abre o seletor de arquivo', async () => {
     const { user } = setup()
     const click = vi.spyOn(fileInput(), 'click')
-    await user.click(screen.getByRole('button', { name: 'Adicionar capa' }))
+    await user.click(screen.getByRole('button', { name: 'Alterar capa' }))
     expect(click).toHaveBeenCalled()
   })
 
@@ -144,7 +148,7 @@ describe('CoverUpload', () => {
 
     expect(refresh).toHaveBeenCalled()
     expect(toast.error).not.toHaveBeenCalled()
-    expect(await screen.findByRole('button', { name: 'Trocar capa' })).toBeEnabled()
+    expect(await screen.findByRole('button', { name: 'Alterar capa' })).toBeEnabled()
     expect(document.querySelector('img')).toHaveAttribute('src', NEW_URL)
   })
 
@@ -160,7 +164,7 @@ describe('CoverUpload', () => {
 
     expect(await screen.findByRole('button', { name: /Enviando/ })).toBeDisabled()
     finishPut()
-    expect(await screen.findByRole('button', { name: 'Trocar capa' })).toBeEnabled()
+    expect(await screen.findByRole('button', { name: 'Alterar capa' })).toBeEnabled()
   })
 
   test('falha ao pedir a URL: mostra o erro da action e não envia', async () => {

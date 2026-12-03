@@ -1,6 +1,6 @@
 'use client'
 
-import { ImageIcon } from 'lucide-react'
+import { ImageIcon, PencilIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useRef, useState, useTransition } from 'react'
@@ -71,6 +71,18 @@ export function CoverUpload({ initialUrl }: { initialUrl: string | null }) {
             <ImageIcon aria-hidden className="size-7" />
           </div>
         )}
+        <Button
+          type="button"
+          variant="secondary"
+          size="icon-lg"
+          aria-label={isPending ? t('uploading') : t('edit')}
+          title={isPending ? t('uploading') : t('edit')}
+          disabled={isPending}
+          onClick={() => inputRef.current?.click()}
+          className="absolute top-3 right-3 rounded-full shadow-sm"
+        >
+          {isPending ? <Spinner aria-hidden /> : <PencilIcon aria-hidden />}
+        </Button>
       </div>
       <input
         ref={inputRef}
@@ -83,18 +95,7 @@ export function CoverUpload({ initialUrl }: { initialUrl: string | null }) {
           e.target.value = ''
         }}
       />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={isPending}
-          onClick={() => inputRef.current?.click()}
-        >
-          {isPending && <Spinner aria-hidden />}
-          {isPending ? t('uploading') : preview ? t('change') : t('add')}
-        </Button>
-        <p className="text-[0.8125rem] leading-[1.1875rem] text-ardosia">{t('hint')}</p>
-      </div>
+      <p className="text-[0.8125rem] leading-[1.1875rem] text-ardosia">{t('hint')}</p>
     </div>
   )
 }

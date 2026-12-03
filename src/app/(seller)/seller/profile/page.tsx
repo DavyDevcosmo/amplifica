@@ -24,8 +24,10 @@ export default async function SellerProfilePage() {
         title={t('title')}
         subtitle={t('lead')}
       />
-      <PublicPageLink url={`${env.BETTER_AUTH_URL}/stores/${seller.slug}`} />
       <SellerProfileForm
+        publicLink={
+          <PublicPageLink url={`${env.BETTER_AUTH_URL}/stores/${seller.slug}`} />
+        }
         initial={{
           displayName: seller.displayName,
           bio: seller.bio ?? '',

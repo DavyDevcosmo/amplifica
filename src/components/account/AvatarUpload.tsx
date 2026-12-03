@@ -91,7 +91,7 @@ export function AvatarUpload({
 
   if (variant === 'pencil') {
     return (
-      <div className="flex flex-wrap items-center gap-5">
+      <div className="flex items-center gap-5">
         <span className="relative size-28 flex-none">
           <Avatar className="size-28 border-2 border-celeste after:hidden">
             {preview && <AvatarImage src={preview} alt="" />}
@@ -115,9 +115,6 @@ export function AvatarUpload({
             )}
           </button>
         </span>
-        <p className="max-w-[36ch] text-[0.8125rem] leading-[1.1875rem] text-ardosia">
-          {t('photoHint')}
-        </p>
       </div>
     )
   }

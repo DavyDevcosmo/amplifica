@@ -84,9 +84,9 @@ describe('SellerProfileForm', () => {
 
   test('contador da bio e botão de mudar foto', async () => {
     renderWithIntl(<SellerProfileForm initial={profile({ bio: 'abc' })} />)
-    expect(screen.getByText(/3 de 400 caracteres/)).toBeInTheDocument()
+    expect(screen.getByText('3 de 400')).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Sobre você'), 'de')
-    expect(screen.getByText(/5 de 400 caracteres/)).toBeInTheDocument()
+    expect(screen.getByText('5 de 400')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Mudar foto' })).toBeInTheDocument()
   })
 
@@ -129,10 +129,10 @@ describe('SellerProfileForm', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
-  test('mostra a área de capa: "Adicionar capa" sem capa, "Trocar capa" com capa', () => {
+  test('mostra a área de capa com o lápis, com ou sem capa', () => {
     const { unmount } = renderWithIntl(<SellerProfileForm initial={profile()} />)
     expect(screen.getByText('Capa do perfil')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Adicionar capa' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Alterar capa' })).toBeInTheDocument()
     unmount()
 
     renderWithIntl(
@@ -140,6 +140,31 @@ describe('SellerProfileForm', () => {
         initial={profile({ coverUrl: 'https://cdn.test/capa.webp' })}
       />,
     )
-    expect(screen.getByRole('button', { name: 'Trocar capa' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Alterar capa' })).toBeInTheDocument()
+  })
+
+  test('foto e capa, link e prévia ficam acima do formulário de nome e bio', () => {
+    renderWithIntl(
+      <SellerProfileForm
+        initial={profile()}
+        publicLink={<section aria-label="Link público" />}
+      />,
+    )
+    const media = screen.getByRole('region', { name: 'Foto e capa' })
+    const link = screen.getByRole('region', { name: 'Link público' })
+    const preview = screen.getByRole('region', { name: PREVIEW })
+    const form = screen.getByRole('heading', { name: 'Quem é você' })
+    const comesFirst = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(comesFirst(media, link)).toBe(true)
+    expect(comesFirst(link, preview)).toBe(true)
+    expect(comesFirst(preview, form)).toBe(true)
+  })
+
+  test('não mostra os textos de ajuda do nome, da bio e da foto', () => {
+    renderWithIntl(<SellerProfileForm initial={profile()} />)
+    expect(screen.queryByText(/Seu nome ou nome artístico/)).toBeNull()
+    expect(screen.queryByText(/Conte há quanto tempo toca/)).toBeNull()
+    expect(screen.queryByText(/PNG, JPEG ou WEBP até 2 MB/)).toBeNull()
   })
 })

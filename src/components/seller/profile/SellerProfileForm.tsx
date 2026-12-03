@@ -2,7 +2,7 @@
 
 import { CheckIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useId, useState, useTransition } from 'react'
+import { type ReactNode, useId, useState, useTransition } from 'react'
 import { updateSellerProfileAction } from '@/actions/sellerActions'
 import { AvatarUpload } from '@/components/account/AvatarUpload'
 import { collectFieldErrors, useIssueTranslator } from '@/components/auth/fieldErrors'
@@ -53,7 +53,15 @@ const BIO_MAX = 400
 
 // Perfil público do vendedor: a prévia de "Quem criou este pack" fica no
 // topo, em qualquer largura, e acompanha cada tecla dos campos abaixo.
-export function SellerProfileForm({ initial }: { initial: SellerProfileFormValues }) {
+export function SellerProfileForm({
+  initial,
+  publicLink,
+}: {
+  initial: SellerProfileFormValues
+  // Bloco do link da página pública (vem pronto do servidor); fica entre a
+  // foto/capa e a prévia.
+  publicLink?: ReactNode
+}) {
   const t = useTranslations('seller.profile')
   const translateIssue = useIssueTranslator()
   const id = useId()
@@ -119,6 +127,22 @@ export function SellerProfileForm({ initial }: { initial: SellerProfileFormValue
 
   return (
     <div className="flex flex-col gap-6">
+      <section className={`${CARD} max-w-4xl`} aria-labelledby={`${id}-media`}>
+        <h2 id={`${id}-media`} className={H2}>
+          {t('media.title')}
+        </h2>
+
+        <CoverUpload initialUrl={values.coverUrl} />
+
+        <AvatarUpload
+          variant="pencil"
+          user={{ name: values.displayName, image: values.imageUrl }}
+          onUploaded={(imageUrl) => update({ imageUrl })}
+        />
+      </section>
+
+      {publicLink}
+
       <CreatorPreview
         name={values.displayName}
         bio={values.bio}
@@ -144,14 +168,6 @@ export function SellerProfileForm({ initial }: { initial: SellerProfileFormValue
             {t('identity.title')}
           </h2>
 
-          <CoverUpload initialUrl={values.coverUrl} />
-
-          <AvatarUpload
-            variant="pencil"
-            user={{ name: values.displayName, image: values.imageUrl }}
-            onUploaded={(imageUrl) => update({ imageUrl })}
-          />
-
           <Field data-invalid={!!errors.displayName}>
             <FieldLabel htmlFor={`${id}-name`}>{t('identity.displayName')}</FieldLabel>
             <Input
@@ -161,14 +177,11 @@ export function SellerProfileForm({ initial }: { initial: SellerProfileFormValue
               maxLength={40}
               className={INPUT}
               aria-invalid={!!errors.displayName}
-              aria-describedby={`${id}-name-help${errors.displayName ? ` ${id}-name-error` : ''}`}
+              aria-describedby={errors.displayName ? `${id}-name-error` : undefined}
               value={values.displayName}
               onChange={(e) => update({ displayName: e.target.value })}
               disabled={isPending}
             />
-            <p id={`${id}-name-help`} className={SUB}>
-              {t('identity.displayNameHelp')}
-            </p>
             <FieldError id={`${id}-name-error`}>{errors.displayName}</FieldError>
           </Field>
 
@@ -181,13 +194,13 @@ export function SellerProfileForm({ initial }: { initial: SellerProfileFormValue
               maxLength={BIO_MAX}
               className={TEXTAREA}
               aria-invalid={!!errors.bio}
-              aria-describedby={`${id}-bio-help${errors.bio ? ` ${id}-bio-error` : ''}`}
+              aria-describedby={`${id}-bio-count${errors.bio ? ` ${id}-bio-error` : ''}`}
               value={values.bio}
               onChange={(e) => update({ bio: e.target.value })}
               disabled={isPending}
             />
-            <p id={`${id}-bio-help`} className={SUB}>
-              {t('identity.bioHelp', { count: values.bio.length })}
+            <p id={`${id}-bio-count`} className={SUB}>
+              {t('identity.bioCount', { count: values.bio.length })}
             </p>
             <FieldError id={`${id}-bio-error`}>{errors.bio}</FieldError>
           </Field>
