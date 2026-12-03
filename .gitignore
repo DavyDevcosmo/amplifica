@@ -62,3 +62,6 @@ next-env.d.ts
 /.claude/.verify-cache
 /blob-report/
 /playwright/.cache/
+
+# HTML temporário do Superdesign
+/.superdesign/tmp/

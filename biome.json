@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!.agents", "!.claude/skills"]
+    "includes": ["**", "!.agents", "!.claude/skills", "!.superdesign/tmp"]
   },
   "formatter": {
     "enabled": true,
